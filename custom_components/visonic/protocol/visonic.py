@@ -3230,7 +3230,7 @@ class ProtocolBase(AlPanelInterfaceHelper, AlPanelDataStream, MyChecksumCalc):
             self.resetMessageData()
         # log.debug(f"[data receiver] Building PDU {toString(self.ReceiveData)}")
 
-    def _add_message_to_send_queue(self, message : Send | bytearray | VisonicListEntry, priority : MessagePriority = MessagePriority.NORMAL, options : list = [], response : list = None):
+    def _add_message_to_send_queue(self, message : Send | bytearray | VisonicListEntry, priority : MessagePriority = MessagePriority.NORMAL, options : list | None = None, response : list = None):
         if message is not None:
             if isinstance(message, Send):
                 m = pmSendMsg[message]
@@ -3256,13 +3256,15 @@ class ProtocolBase(AlPanelInterfaceHelper, AlPanelDataStream, MyChecksumCalc):
             # 0 < 1 so 0 is the high priority queue
             # So when get is called it looks at the high priority queue first and if nothing then looks at the low priority queue
             # So urgent tagged messages get sent to the panel asap, like arm, disarm etc
-            #self.SendQueue.put_nowait(item=(int(priority), e))
-            #asyncio.run_coroutine_threadsafe(
-            #    self.SendQueue.put(item=(int(priority), e)),
-            #    self.loop
-            #)
-            #log.info("Putting command on the queue")
-            self.loop.call_soon_threadsafe(self.SendQueue.put_nowait, (int(priority), e) )            
+            #
+            # Queued synchronously: every caller (the protocol callbacks, the sequencer,
+            # the dispatcher and the Home Assistant services) runs in the event loop, so
+            # the item is available immediately. With loop.call_soon_threadsafe it was
+            # deferred to the next loop iteration, which meant that a caller inspecting
+            # the queue right after this call saw it empty - setPanelBaud reported success
+            # before the message was even queued - and the find() deduplication above
+            # could not see it either. It also cost a wakeup write per message.
+            self.SendQueue.put_nowait((int(priority), e))
 
 # Decode table used by PacketHandling._handle_msgtype.
 #    condition : key into pmDecodeCondition, evaluated with the four "process*" flags

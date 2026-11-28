@@ -30,7 +30,7 @@
       "I001": 5
     },
     "custom_components/visonic/protocol/visonic.py": {
-      "B006": 2,
+      "B006": 1,
       "B008": 1,
       "B026": 1,
       "F401": 22,

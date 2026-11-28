@@ -6,6 +6,50 @@ y el versionado [SemVer](https://semver.org/lang/es/).
 All notable changes to this fork. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)
 and [SemVer](https://semver.org/).
 
+## [Unreleased]
+
+### Español
+
+#### Corregido
+
+- **La cola de envío se rellena ahora de forma síncrona** (`_add_message_to_send_queue`). Usaba `loop.call_soon_threadsafe` desde dentro del propio bucle de eventos, de modo que el mensaje no estaba en la cola hasta la iteración siguiente. Consecuencias que se corrigen:
+  - **Pérdida real de mensajes:** `_reset_global_variables()` **sustituye el objeto de la cola**, así que un mensaje encolado de forma diferida podía aterrizar en una cola ya reemplazada y no llegar nunca al cable. En concreto, el sondeo `E1 01 00 43` del estado `LookForPowerlinkBridge` —el que detecta el puente `visonic_proxy`— no se enviaba. Ahora sí se envía.
+  - **`setPanelBaud` informaba de éxito antes de enviar:** comprobaba la cola justo después de encolar, la veía vacía y devolvía `SUCCESS` sin esperar, de modo que el cambio de baud podía aplicarse con el panel aún sin avisar.
+  - La deduplicación de `find()` no veía los mensajes pendientes de encolar.
+  - Se paga una escritura de despertar menos por mensaje.
+- **Argumento por defecto mutable** en `_add_message_to_send_queue` (`options: list = []`), que ahora es `None`.
+
+#### Añadido
+
+- **Arnés de tramas doradas para el secuenciador** (`tests/test_sequencer_golden.py`): reloj falso que solo avanza con los `sleep` que pide el propio código y `asyncio.sleep` sustituido por salto virtual, de modo que una hora virtual cuesta milisegundos y la ejecución es reproducible. Bloquea la conversación con el panel (frames en orden), los eventos, el problema reportado y el estado final.
+- **`tests/test_send_queue.py`** (3 pruebas): el mensaje está en la cola sin ceder el control, el orden por prioridad y que `setPanelBaud` solo devuelve éxito cuando el frame ya se ha escrito.
+
+#### Notas
+
+- Ambas baterías se comprobaron por sabotaje: reintroduciendo `call_soon_threadsafe` fallan 4 pruebas y la aserción del sondeo del puente muestra la lista de frames sin el `E1`.
+- `reset_vars()` sin `nonlocal` sigue pendiente: el arnés del secuenciador ya existe, pero ese cambio altera la máquina de estados y necesita un escenario con un panel que responda antes de tocarlo.
+
+### English
+
+#### Fixed
+
+- **The send queue is now filled synchronously** (`_add_message_to_send_queue`). It used `loop.call_soon_threadsafe` from inside the event loop itself, so the message only reached the queue on the next iteration. Consequences fixed:
+  - **A real message loss:** `_reset_global_variables()` **replaces the queue object**, so a deferred message could land in an already replaced queue and never reach the wire. In particular the `E1 01 00 43` probe of the `LookForPowerlinkBridge` state - the one that detects the `visonic_proxy` bridge - was never sent. It is now.
+  - **`setPanelBaud` reported success before sending:** it checked the queue right after enqueueing, saw it empty and returned `SUCCESS` without waiting, so the baud change could be applied before the panel had been told.
+  - The `find()` deduplication could not see messages that were waiting to be queued.
+  - One wakeup write per message is saved.
+- **Mutable default argument** in `_add_message_to_send_queue` (`options: list = []`), now `None`.
+
+#### Added
+
+- **Golden-frame harness for the sequencer** (`tests/test_sequencer_golden.py`): a fake clock that only advances with the sleeps the code itself asks for, and `asyncio.sleep` replaced by a virtual jump, so a virtual hour costs milliseconds and the run is reproducible. It locks the conversation with the panel (frames in order), the events, the reported problem and the final state.
+- **`tests/test_send_queue.py`** (3 tests): the message is queued without yielding, priority ordering, and `setPanelBaud` only succeeding once the frame has been written.
+
+#### Notes
+
+- Both suites were verified by sabotage: restoring `call_soon_threadsafe` makes 4 tests fail, and the bridge probe assertion prints the frame list without the `E1`.
+- `reset_vars()` without `nonlocal` is still pending: the sequencer harness now exists, but that change alters the state machine and needs a scenario with a panel that answers before it can be touched.
+
 ## [1.1.4] - 2026-11-28
 
 Corrección de las entidades de alarma por partición, sin cambios en la temporización de las comunicaciones. Solo

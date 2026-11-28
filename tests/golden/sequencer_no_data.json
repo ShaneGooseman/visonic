@@ -1,0 +1,37 @@
+{
+  "frames": [
+    "0d e1 01 00 43 d9 0a",
+    "0d 0f f0 0a",
+    "0d 0b f4 0a",
+    "0d 24 00 00 56 50 00 00 00 00 00 00 35 0a",
+    "0d 0f f0 0a",
+    "0d 0b f4 0a",
+    "0d 24 00 00 56 50 00 00 00 00 00 00 35 0a",
+    "0d 0f f0 0a",
+    "0d 0b f4 0a",
+    "0d 24 00 00 56 50 00 00 00 00 00 00 35 0a"
+  ],
+  "problems": [
+    "NO_DATA_FROM_PANEL_NEVER_CONNECTED"
+  ],
+  "events": [
+    [
+      "PUSH_CHANGE",
+      {}
+    ],
+    [
+      "PUSH_CHANGE",
+      {}
+    ]
+  ],
+  "state": {
+    "panel_mode": "STOPPED",
+    "power_master": null,
+    "partitions": [],
+    "download_counter": 0,
+    "watchdog_counter": 0,
+    "suspended": true,
+    "send_queue": 0
+  },
+  "virtual_seconds": 35.83
+}
