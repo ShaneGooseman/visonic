@@ -7,6 +7,18 @@ This fork is versioned independently from the upstream project. The version that
 - Canonical change history: [`CHANGELOG.md`](https://github.com/ShaneGooseman/visonic/blob/master/CHANGELOG.md)
 - All releases: [Releases](https://github.com/ShaneGooseman/visonic/releases)
 
+## `1.1.1` — 2026-11-28
+
+Release: [`v1.1.1`](https://github.com/ShaneGooseman/visonic/releases/tag/v1.1.1)
+
+Version-alignment release: **no code or behaviour change** with respect to `1.1.0`. The version declared in
+`manifest.json` and `CLIENT_VERSION` matches the published tag and release again, so the version shown by Home
+Assistant and HACS is the same as the release version.
+
+### Fixed
+- `manifest.json` and `CLIENT_VERSION` aligned with the published tag (`v1.1.1`).
+- Wiki home pages show the current version and the release table lists every published version.
+
 ## `1.1.0` — 2026-11-28
 
 Release: [`v1.1.0`](https://github.com/ShaneGooseman/visonic/releases/tag/v1.1.0)

@@ -7,6 +7,18 @@ Este fork se versiona de forma independiente del proyecto original. La versión 
 - Historial canónico de cambios: [`CHANGELOG.md`](https://github.com/ShaneGooseman/visonic/blob/master/CHANGELOG.md)
 - Todas las releases: [Releases](https://github.com/ShaneGooseman/visonic/releases)
 
+## `1.1.1` — 2026-11-28
+
+Release: [`v1.1.1`](https://github.com/ShaneGooseman/visonic/releases/tag/v1.1.1)
+
+Release de coherencia de versión: **sin cambios de código ni de comportamiento** respecto a `1.1.0`. La versión
+declarada en `manifest.json` y `CLIENT_VERSION` vuelve a coincidir con el tag y la release publicados, de modo que la
+versión que muestran Home Assistant y HACS es la misma que la de la release.
+
+### Corregido
+- `manifest.json` y `CLIENT_VERSION` alineados con el tag publicado (`v1.1.1`).
+- Las portadas de la wiki muestran la versión actual y la tabla de releases incluye todas las versiones publicadas.
+
 ## `1.1.0` — 2026-11-28
 
 Release: [`v1.1.0`](https://github.com/ShaneGooseman/visonic/releases/tag/v1.1.0)

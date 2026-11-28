@@ -6,6 +6,25 @@ y el versionado [SemVer](https://semver.org/lang/es/).
 All notable changes to this fork. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)
 and [SemVer](https://semver.org/).
 
+## [1.1.1] - 2026-11-28
+
+Release de coherencia: la versión declarada vuelve a coincidir con el tag y la release publicados. **Sin cambios de
+código ni de comportamiento** respecto a `1.1.0`.
+
+### Español
+
+#### Corregido
+
+- `manifest.json` y `CLIENT_VERSION` coinciden de nuevo con el tag publicado (`v1.1.1`), de modo que la versión que muestran Home Assistant y HACS es la misma que la de la release.
+- Las portadas de la wiki (`Home.md`, `Home-ES.md`) anuncian la versión actual y la tabla de releases incluye todas las versiones publicadas.
+
+### English
+
+#### Fixed
+
+- `manifest.json` and `CLIENT_VERSION` match the published tag (`v1.1.1`) again, so the version shown by Home Assistant and HACS is the same as the release version.
+- The wiki home pages (`Home.md`, `Home-ES.md`) show the current version and the release table lists every published version.
+
 ## [1.1.0] - 2026-11-28
 
 Release centrada en **rendimiento del camino de recepción** y en la **red de seguridad de pruebas**, sin cambios de

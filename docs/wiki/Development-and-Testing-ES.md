@@ -32,7 +32,7 @@ python -m ruff check custom_components/visonic
 python -m mypy custom_components/visonic --ignore-missing-imports
 ```
 
-Líneas base actuales (release `1.1.0`):
+Líneas base actuales (release `1.1.1`):
 
 | Verja | Línea base | Notas |
 | --- | --- | --- |
@@ -116,7 +116,7 @@ el CRC que solo servía para logs cuando un PDU falla.
 3. Repetir los tests. Si un snapshot difiere y el cambio no debía alterar el comportamiento, **revertir**.
 4. Repetir el banco y anotar la diferencia en el pull request.
 
-## Problemas conocidos (sin corregir en `1.1.0`)
+## Problemas conocidos (sin corregir en `1.1.1`)
 
 Se detectaron al auditar el camino de recepción y quedan documentados aquí para no perderlos. La severidad refleja el
 impacto en estabilidad o funcionalidad.
