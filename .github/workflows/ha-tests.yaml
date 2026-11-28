@@ -1,0 +1,33 @@
+name: Home Assistant tests
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  ha-tests:
+    runs-on: ubuntu-latest
+    name: pytest on Home Assistant 2026.5.1
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@v7
+      - name: Set up Python
+        # The pytest-homeassistant-custom-component build that pins Home Assistant
+        # 2026.5.1 requires Python 3.14.
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.14"
+      - name: Install the test harness pinned to the supported Home Assistant version
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install pytest-homeassistant-custom-component==0.13.330
+      - name: Install the integration requirement, respecting Home Assistant constraints
+        # aioesphomeapi is deliberately not installed: the transport imports it
+        # defensively (it is only needed for ESPHome serial proxies) and its current
+        # release requires a newer cryptography than the one Home Assistant pins.
+        run: |
+          CONSTRAINTS="$(python -c 'import pathlib, homeassistant; print(pathlib.Path(homeassistant.__file__).parent / "package_constraints.txt")')"
+          python -m pip install -c "$CONSTRAINTS" serialx
+      - name: Run the Home Assistant level tests
+        run: python -m pytest tests/ha -q

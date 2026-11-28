@@ -8,9 +8,24 @@ import logging
 import socket
 from typing import Any
 
-import aioesphomeapi
 import serialx
 from serialx import create_serial_connection
+
+try:  # optional: only needed to talk to an ESPHome serial proxy
+    from aioesphomeapi.core import APIConnectionError as _EsphomeApiConnectionError
+except ImportError:  # pragma: no cover - depends on the installed extras
+    _EsphomeApiConnectionError = None
+
+# Errors that mean "the serial device could not be opened". Kept as a tuple so the
+# except clause below still works when aioesphomeapi is not installed: importing it
+# at module level used to make the whole integration fail to load, and its
+# dependency on a recent cryptography also conflicts with the version Home
+# Assistant pins.
+_CONNECTION_ERRORS: tuple[type[Exception], ...] = (
+    (serialx.common.SerialException, _EsphomeApiConnectionError)
+    if _EsphomeApiConnectionError is not None
+    else (serialx.common.SerialException,)
+)
 
 from ..protocol.visonic import VisonicProtocol
 
@@ -136,7 +151,7 @@ async def async_create_usb_connection(
             path,
             baud,
         )
-    except (aioesphomeapi.core.APIConnectionError, serialx.common.SerialException) as ex:
+    except _CONNECTION_ERRORS as ex:
         client.logstate_debug(f"    Failed to create it, connection error {ex}")
     except Exception as ex:
         client.logstate_warning(f"Creating USB Connection, USB Connection Exception {ex}")

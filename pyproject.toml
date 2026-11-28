@@ -36,3 +36,10 @@ ignore_missing_imports = true
 no_implicit_optional = true
 show_error_codes = true
 pretty = false
+
+[tool.pytest.ini_options]
+# Only the Home Assistant level tests are collected by pytest. The rest of the
+# suite is plain unittest and runs with `python -m unittest discover -s tests`.
+testpaths = ["tests/ha"]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
