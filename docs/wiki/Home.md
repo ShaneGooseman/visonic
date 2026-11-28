@@ -2,7 +2,7 @@
 
 # Visonic Alarm Panel for Home Assistant
 
-**Current version:** [`1.1.2`](https://github.com/ShaneGooseman/visonic/releases/tag/v1.1.2) — [release notes](https://github.com/ShaneGooseman/visonic/wiki/Version-History) · [Changelog](https://github.com/ShaneGooseman/visonic/blob/master/CHANGELOG.md)
+**Current version:** [`1.1.3`](https://github.com/ShaneGooseman/visonic/releases/tag/v1.1.3) — [release notes](https://github.com/ShaneGooseman/visonic/wiki/Version-History) · [Changelog](https://github.com/ShaneGooseman/visonic/blob/master/CHANGELOG.md)
 
 A local **Custom Integration** for Home Assistant (forked from [davesmeghead/visonic](https://github.com/davesmeghead/visonic) and maintained at [ShaneGooseman/visonic](https://github.com/ShaneGooseman/visonic)).
 
@@ -37,6 +37,7 @@ This fork is versioned independently from the upstream project. The version disp
 
 | Version | Date | Highlights |
 |---|---|---|
+| [`1.1.3`](https://github.com/ShaneGooseman/visonic/releases/tag/v1.1.3) | 2026-11-28 | Functional fixes with no timing change: the zone-info service and command events publish real entity IDs, the config entry lifecycle reports permanent problems with an explicit reason, `A3`/`A6` frames with an invalid sequence are rejected instead of dropping the packet, the image entity becomes unavailable with the panel, and `aioesphomeapi` is now optional. Adds the first Home Assistant test layer. |
 | [`1.1.2`](https://github.com/ShaneGooseman/visonic/releases/tag/v1.1.2) | 2026-11-28 | Quality infrastructure: pinned Ruff/Mypy configuration, a ratchet gate that stops the documented technical debt from growing, a CI workflow and a manifest dependency guard. No behaviour change; declares the missing `aioesphomeapi` requirement. |
 | [`1.1.1`](https://github.com/ShaneGooseman/visonic/releases/tag/v1.1.1) | 2026-11-28 | Version alignment: the declared version matches the published tag and release. No code or behaviour change with respect to `1.1.0`. |
 | [`1.1.0`](https://github.com/ShaneGooseman/visonic/releases/tag/v1.1.0) | 2026-11-28 | Performance and test infrastructure: ×3.35 faster receive path with no behaviour change, golden-frame regression harness with protocol snapshots, receive-path benchmark, and a new bilingual wiki page (Development and Testing). |

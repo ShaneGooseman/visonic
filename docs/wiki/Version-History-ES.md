@@ -7,6 +7,29 @@ Este fork se versiona de forma independiente del proyecto original. La versión 
 - Historial canónico de cambios: [`CHANGELOG.md`](https://github.com/ShaneGooseman/visonic/blob/master/CHANGELOG.md)
 - Todas las releases: [Releases](https://github.com/ShaneGooseman/visonic/releases)
 
+## `1.1.3` — 2026-11-28
+
+Release: [`v1.1.3`](https://github.com/ShaneGooseman/visonic/releases/tag/v1.1.3)
+
+Corrección de defectos de funcionalidad con **la misma temporización** de las comunicaciones con el panel o el proxy,
+más la primera capa de pruebas de Home Assistant. Solo cambia el comportamiento observable donde antes había un fallo.
+
+### Corregido
+- **Servicio `alarm_panel_zoneinfo` y eventos de comando:** los `entity_id` se construían desde los datos del panel (`binary_sensor.visonic_z01`) en lugar del identificador que genera Home Assistant (`binary_sensor.visonic_z01_zone`), así que todas las entradas publicadas apuntaban a entidades inexistentes. Ahora se resuelven desde las entidades rastreadas (con el registro como respaldo) y respetan los renombrados del usuario; si la entidad aún no existe, se omite.
+- **`async_setup_entry`:** deja de devolver `False`, que dejaba la entrada en `SETUP_ERROR` sin reintento ni mensaje. Un número de panel ausente o duplicado termina en `SETUP_ERROR` con un motivo explícito; un panel inalcanzable lanza `ConfigEntryNotReady` para que Home Assistant reintente el alta con retroceso.
+- **Guardas del decodificador:** los paquetes `A3`/`A6` con byte de secuencia 0 o payload truncado se rechazan en vez de lanzar `IndexError` dentro del handler (la excepción se silenciaba y el paquete se perdía sin rastro).
+- **Entidad de imagen:** expone `available`, de modo que pasa a no disponible cuando se pierde la conexión con el panel.
+- **`aioesphomeapi`:** se importa de forma defensiva. Solo hace falta para los proxies serie de ESPHome, y su importación incondicional impedía cargar la integración sin él; además su versión actual exige una `cryptography` más nueva que la que fija Home Assistant.
+
+### Añadido
+- **Capa de pruebas de Home Assistant (`tests/ha/`):** flujo de configuración y ciclo de vida de la entrada, ejecutada contra `2026.5.1` (mínimo declarado) y `2026.10.4` (arnés más reciente disponible), más un smoke test de importación sobre `2026.11.3`.
+- **Pruebas unitarias:** resolución de `entity_id` (7) y guardas del decodificador (6), ambas verificadas por sabotaje.
+- **CI:** workflow `Home Assistant tests`.
+
+### Notas
+- **55** pruebas se ejecutan sin Home Assistant (`unittest`) y **7** más dentro de él (`pytest`), 62 en total.
+- El riesgo de `KeyError` en `pmZoneTypeKey` que se documentó antes **no era reproducible** y se ha retirado de la lista de problemas conocidos: es una tupla de 17 elementos y el índice se enmascara con `& 0x0F`.
+
 ## `1.1.2` — 2026-11-28
 
 Release: [`v1.1.2`](https://github.com/ShaneGooseman/visonic/releases/tag/v1.1.2)

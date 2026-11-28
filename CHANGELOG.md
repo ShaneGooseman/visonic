@@ -6,9 +6,11 @@ y el versionado [SemVer](https://semver.org/lang/es/).
 All notable changes to this fork. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)
 and [SemVer](https://semver.org/).
 
-## [Unreleased]
+## [1.1.3] - 2026-11-28
 
-Etapa 1: corrección de defectos de funcionalidad sin tocar la temporización de las comunicaciones.
+Corrección de defectos de funcionalidad **sin tocar la temporización** de las comunicaciones con el panel o el proxy,
+más la primera capa de pruebas de Home Assistant y las comprobaciones continuas que la acompañan. El comportamiento
+observable cambia solo donde antes había un fallo (servicio de zonas, ciclo de vida de la entrada, entidad de imagen).
 
 ### Español
 

@@ -7,6 +7,29 @@ This fork is versioned independently from the upstream project. The version that
 - Canonical change history: [`CHANGELOG.md`](https://github.com/ShaneGooseman/visonic/blob/master/CHANGELOG.md)
 - All releases: [Releases](https://github.com/ShaneGooseman/visonic/releases)
 
+## `1.1.3` — 2026-11-28
+
+Release: [`v1.1.3`](https://github.com/ShaneGooseman/visonic/releases/tag/v1.1.3)
+
+Functional fixes with **no change to the timing** of the panel or proxy communication, plus the first Home Assistant
+test layer. The only observable behaviour changes are where something was broken before.
+
+### Fixed
+- **`alarm_panel_zoneinfo` service and command events:** entity IDs were built from panel data (`binary_sensor.visonic_z01`) instead of the identifier Home Assistant generates (`binary_sensor.visonic_z01_zone`), so every published entry pointed at an entity that does not exist. They are resolved from the tracked entities (registry as fallback) and respect user renames; an entry is omitted when the entity does not exist yet.
+- **`async_setup_entry`:** no longer returns `False`, which left the entry in `SETUP_ERROR` with no retry and no message. A missing or duplicate panel number ends in `SETUP_ERROR` with an explicit reason; an unreachable panel raises `ConfigEntryNotReady` so Home Assistant retries the setup with a backoff.
+- **Decoder guards:** `A3`/`A6` packets with a zero sequence byte or a truncated payload are rejected instead of raising `IndexError` inside the handler (the exception was swallowed and the packet silently lost).
+- **Image entity:** exposes `available`, so it becomes unavailable when the panel connection is down.
+- **`aioesphomeapi`:** imported defensively. It is only needed for ESPHome serial proxies, and its unconditional import meant the integration could not load without it; its current release also requires a newer `cryptography` than Home Assistant pins.
+
+### Added
+- **Home Assistant test layer (`tests/ha/`):** config flow and config entry lifecycle, run against `2026.5.1` (declared minimum) and `2026.10.4` (newest available harness), plus an import smoke test on `2026.11.3`.
+- **Unit tests:** entity ID resolution (7) and decoder guards (6), both verified by sabotage.
+- **CI:** `Home Assistant tests` workflow.
+
+### Notes
+- **55** tests run without Home Assistant (`unittest`) and **7** more run inside it (`pytest`), 62 in total.
+- A previously documented `KeyError` risk in `pmZoneTypeKey` was **not reproducible** and has been removed from the known-issues list: it is a 17-element tuple and the index is masked with `& 0x0F`.
+
 ## `1.1.2` — 2026-11-28
 
 Release: [`v1.1.2`](https://github.com/ShaneGooseman/visonic/releases/tag/v1.1.2)
