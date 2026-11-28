@@ -35,6 +35,7 @@ python scripts/quality_gate.py               # Ruff + Mypy against the recorded 
 | Gate | Baseline | Notes |
 | --- | --- | --- |
 | `unittest` | **55 tests, all passing** | 32 functional + 6 golden-frame + 4 manifest dependency + 7 entity resolution + 6 decoder guards |
+| `Home Assistant tests` | **7 tests, all passing** | pytest against `homeassistant==2026.5.1` in its own workflow |
 | `ruff` (`E9`, `F`, `B`, `I`) | 263 findings | Whole repository; rule set pinned in `pyproject.toml`, `examples/` excluded |
 | `mypy` | 367 errors in 13 files | `protocol/visonic.py` and `core/client.py` dominate |
 | Zero-tolerance tier | **0 findings** | `E9`, `F63`, `F7`, `F82`, `F821`: syntax errors and undefined names |
@@ -110,6 +111,39 @@ the change is behaviour preserving.
 - `B0` and `F4` payloads are only exercised with synthetic content; deep EPROM and image decoding is not covered.
 - The Home Assistant layer (`core/`, entities, config flow) is not covered at all: there are no integration tests
   with `pytest-homeassistant-custom-component` yet.
+
+## Home Assistant level tests
+
+`tests/ha/` runs the integration inside a real (test) Home Assistant instance. That is the layer the dependency-free
+`unittest` suite cannot reach, and the one that made it possible to change the config entry lifecycle safely:
+
+| File | What it covers |
+| --- | --- |
+| `tests/ha/test_config_flow.py` | first form, ethernet step with the connection probe stubbed (success and refusal) and a duplicate panel number aborting with `already_configured` |
+| `tests/ha/test_setup_entry.py` | config entry lifecycle: a missing or duplicate panel number ends in `SETUP_ERROR` with the message in `entry.reason`, plus the `findClient` matching rule |
+
+To run them (Linux/macOS):
+
+```bash
+python -m pip install pytest-homeassistant-custom-component==0.13.330
+python -m pip install \
+  -c "$(python -c 'import pathlib, homeassistant; print(pathlib.Path(homeassistant.__file__).parent / "package_constraints.txt")')" \
+  serialx
+python -m pytest tests/ha -q
+```
+
+`aioesphomeapi` is not installed there on purpose: the transport imports it defensively because it is only needed for
+ESPHome serial proxies, and its current release requires a newer `cryptography` than Home Assistant pins.
+
+Two environment notes worth knowing before trying to run this locally:
+
+* **Windows is not supported.** `homeassistant.runner` imports `fcntl` and `resource`, and the harness blocks the
+  sockets the event loop needs.
+* **Python 3.14 is required.** On Python 3.13 the newest available harness build pins Home Assistant 2026.2.3, which
+  predates the `SerialPortSelector` that `config_flow` imports, so the integration cannot even be imported.
+
+The `Home Assistant tests` workflow runs exactly this on every push, so the coverage is enforced while the `unittest`
+suite stays free of third-party dependencies.
 
 ## Receive-path benchmark
 

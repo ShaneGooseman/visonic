@@ -35,6 +35,7 @@ python scripts/quality_gate.py               # Ruff + Mypy contra la línea base
 | Verja | Línea base | Notas |
 | --- | --- | --- |
 | `unittest` | **55 tests, todos en verde** | 32 funcionales + 6 de tramas doradas + 4 de dependencias del manifiesto + 7 de resolución de entidades + 6 de guardas del decodificador |
+| `Home Assistant tests` | **7 tests, todos en verde** | pytest contra `homeassistant==2026.5.1` en su propio workflow |
 | `ruff` (`E9`, `F`, `B`, `I`) | 263 hallazgos | Repositorio completo; conjunto de reglas fijado en `pyproject.toml`, `examples/` excluido |
 | `mypy` | 367 errores en 13 ficheros | Dominan `protocol/visonic.py` y `core/client.py` |
 | Tier de tolerancia cero | **0 hallazgos** | `E9`, `F63`, `F7`, `F82`, `F821`: errores de sintaxis y nombres indefinidos |
@@ -110,6 +111,40 @@ de que el cambio preserva el comportamiento.
 - Los mensajes `B0` y `F4` solo se ejercitan con contenido sintético; el decodificado profundo de EPROM e imágenes no está cubierto.
 - La capa de Home Assistant (`core/`, entidades, config flow) no está cubierta: todavía no hay tests de integración con
   `pytest-homeassistant-custom-component`.
+
+## Pruebas de nivel Home Assistant
+
+`tests/ha/` ejecuta la integración dentro de una instancia real (de prueba) de Home Assistant. Es la capa que la
+batería `unittest`, libre de dependencias, no alcanza, y la que permitió cambiar el ciclo de vida de la entrada con
+seguridad:
+
+| Fichero | Qué cubre |
+| --- | --- |
+| `tests/ha/test_config_flow.py` | formulario inicial, paso Ethernet con la sonda de conexión simulada (éxito y rechazo) y un número de panel duplicado que aborta con `already_configured` |
+| `tests/ha/test_setup_entry.py` | ciclo de vida de la entrada: número de panel ausente o duplicado termina en `SETUP_ERROR` con el motivo en `entry.reason`, más la regla de coincidencia de `findClient` |
+
+Para ejecutarlas (Linux/macOS):
+
+```bash
+python -m pip install pytest-homeassistant-custom-component==0.13.330
+python -m pip install \
+  -c "$(python -c 'import pathlib, homeassistant; print(pathlib.Path(homeassistant.__file__).parent / "package_constraints.txt")')" \
+  serialx
+python -m pytest tests/ha -q
+```
+
+`aioesphomeapi` no se instala ahí a propósito: el transporte lo importa de forma defensiva porque solo hace falta para
+los proxies serie de ESPHome, y su versión actual exige una `cryptography` más nueva que la que fija Home Assistant.
+
+Dos notas de entorno que conviene conocer antes de intentar ejecutarlas en local:
+
+* **Windows no es compatible.** `homeassistant.runner` importa `fcntl` y `resource`, y el arnés bloquea los sockets que
+  necesita el bucle de eventos.
+* **Requiere Python 3.14.** En Python 3.13 el build más reciente disponible fija Home Assistant 2026.2.3, anterior al
+  `SerialPortSelector` que importa `config_flow`, así que la integración no se puede ni importar.
+
+El workflow `Home Assistant tests` ejecuta exactamente esto en cada push, de modo que la cobertura queda garantizada
+sin que la batería `unittest` dependa de terceros.
 
 ## Banco del camino de recepción
 
