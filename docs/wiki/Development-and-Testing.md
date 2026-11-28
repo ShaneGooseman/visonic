@@ -35,7 +35,7 @@ python scripts/quality_gate.py               # Ruff + Mypy against the recorded 
 | Gate | Baseline | Notes |
 | --- | --- | --- |
 | `unittest` | **55 tests, all passing** | 32 functional + 6 golden-frame + 4 manifest dependency + 7 entity resolution + 6 decoder guards |
-| `Home Assistant tests` | **7 tests on two versions** | matrix `2026.5.1` / `2026.10.4`, plus an import smoke test on `2026.11.3` |
+| `Home Assistant tests` | **12 tests on two versions** | matrix `2026.5.1` / `2026.10.4`, plus an import smoke test on `2026.11.3` |
 | `ruff` (`E9`, `F`, `B`, `I`) | 263 findings | Whole repository; rule set pinned in `pyproject.toml`, `examples/` excluded |
 | `mypy` | 367 errors in 13 files | `protocol/visonic.py` and `core/client.py` dominate |
 | Zero-tolerance tier | **0 findings** | `E9`, `F63`, `F7`, `F82`, `F821`: syntax errors and undefined names |
@@ -192,6 +192,8 @@ skipping the log-only checksum calculation on a failed PDU.
 
 The golden harness covers the protocol layer, and `tests/ha` covers the Home Assistant plumbing with mocks. **Neither can prove that an entity is created correctly against a real panel.** A change in that area (`async_add_alarm`, the entity naming, `update_before_add`) needs a start-up log from the affected installation before and after, not only a green test run: the 1.1.4 regression passed every test and still broke a working installation.
 
+**`update_before_add` is load bearing for the alarm entity.** It is created before the panel sends any data, and `VisonicAlarm.async_update` is what sets its `device_info` and its state; dropping the flag makes the entity appear with no device and no state. `tests/ha/test_alarm_entity_creation.py` pins it.
+
 ## Known issues (not fixed as of `1.1.5`)
 
 These were found while auditing the receive path and are documented here so they are not lost. Severities reflect
@@ -200,7 +202,6 @@ impact on stability or functionality.
 | Severity | Issue | Location |
 | --- | --- | --- |
 | High | `_add_message_to_send_queue` enqueues with `loop.call_soon_threadsafe` from the event loop itself, so the message is not in the queue when the caller checks it; `setPanelBaud` therefore reports success before the command was sent | [`protocol/visonic.py`](https://github.com/ShaneGooseman/visonic/blob/master/custom_components/visonic/protocol/visonic.py) `_add_message_to_send_queue`, `setPanelBaud` |
-| High | Per-partition alarm entities: the 1.1.4 attempt to make their creation idempotent broke entity creation on a real installation (alarm state gone, zones without device name or state) and was reverted in 1.1.5. The root cause is **not identified**, so it needs a start-up log from a multi-partition panel before it is touched again | [`alarm_control_panel.py`](https://github.com/ShaneGooseman/visonic/blob/master/custom_components/visonic/alarm_control_panel.py) `async_add_alarm` |
 | High | `reset_vars()` assigns to sequencer variables without `nonlocal`, so the sequencer state is not actually reset | [`protocol/visonic.py`](https://github.com/ShaneGooseman/visonic/blob/master/custom_components/visonic/protocol/visonic.py) `reset_vars` |
 | High | `cleanup_stale_entities` matches a pattern that real entity IDs never satisfy, so it never removes anything | [`__init__.py`](https://github.com/ShaneGooseman/visonic/blob/master/custom_components/visonic/__init__.py) |
 | Medium | The dispatcher polls every 10 ms while waiting for a response (up to 10 s per exchange) | [`protocol/visonic.py`](https://github.com/ShaneGooseman/visonic/blob/master/custom_components/visonic/protocol/visonic.py) `_despatcher` |
