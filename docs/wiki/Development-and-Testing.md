@@ -190,6 +190,8 @@ skipping the log-only checksum calculation on a failed PDU.
 3. Re-run the tests. If a golden snapshot differs and the change was not meant to alter behaviour, **revert**.
 4. Re-run the benchmark and record the delta in the pull request.
 
+The golden harness covers the protocol layer, and `tests/ha` covers the Home Assistant plumbing with mocks. **Neither can prove that an entity is created correctly against a real panel.** A change in that area (`async_add_alarm`, the entity naming, `update_before_add`) needs a start-up log from the affected installation before and after, not only a green test run: the 1.1.4 regression passed every test and still broke a working installation.
+
 ## Known issues (not fixed as of `1.1.5`)
 
 These were found while auditing the receive path and are documented here so they are not lost. Severities reflect
@@ -198,6 +200,7 @@ impact on stability or functionality.
 | Severity | Issue | Location |
 | --- | --- | --- |
 | High | `_add_message_to_send_queue` enqueues with `loop.call_soon_threadsafe` from the event loop itself, so the message is not in the queue when the caller checks it; `setPanelBaud` therefore reports success before the command was sent | [`protocol/visonic.py`](https://github.com/ShaneGooseman/visonic/blob/master/custom_components/visonic/protocol/visonic.py) `_add_message_to_send_queue`, `setPanelBaud` |
+| High | Per-partition alarm entities: the 1.1.4 attempt to make their creation idempotent broke entity creation on a real installation (alarm state gone, zones without device name or state) and was reverted in 1.1.5. The root cause is **not identified**, so it needs a start-up log from a multi-partition panel before it is touched again | [`alarm_control_panel.py`](https://github.com/ShaneGooseman/visonic/blob/master/custom_components/visonic/alarm_control_panel.py) `async_add_alarm` |
 | High | `reset_vars()` assigns to sequencer variables without `nonlocal`, so the sequencer state is not actually reset | [`protocol/visonic.py`](https://github.com/ShaneGooseman/visonic/blob/master/custom_components/visonic/protocol/visonic.py) `reset_vars` |
 | High | `cleanup_stale_entities` matches a pattern that real entity IDs never satisfy, so it never removes anything | [`__init__.py`](https://github.com/ShaneGooseman/visonic/blob/master/custom_components/visonic/__init__.py) |
 | Medium | The dispatcher polls every 10 ms while waiting for a response (up to 10 s per exchange) | [`protocol/visonic.py`](https://github.com/ShaneGooseman/visonic/blob/master/custom_components/visonic/protocol/visonic.py) `_despatcher` |
