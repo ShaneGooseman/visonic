@@ -14,7 +14,6 @@ from unittest.mock import MagicMock
 
 import pytest
 from homeassistant.config_entries import ConfigEntryState
-from homeassistant.exceptions import ConfigEntryError
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 
 from custom_components.visonic.const import (
@@ -49,16 +48,21 @@ def _no_translation_lookup(monkeypatch):
 
 
 async def test_missing_panel_number_raises_config_entry_error(hass):
-    """A configuration without a panel number can never work: no retry."""
+    """A configuration without a panel number can never work: no retry.
+
+    ``ConfigEntry.async_setup`` catches ``ConfigEntryError``, records the reason and
+    puts the entry in ``SETUP_ERROR`` instead of retrying, so the assertion is on the
+    resulting state and reason (a ``pytest.raises`` would never fire).
+    """
     # No device type either: with one, setup would stop earlier at the connection
-    # probe and raise ConfigEntryNotReady instead.
+    # probe and end in SETUP_RETRY instead.
     entry = _entry()
     entry.add_to_hass(hass)
 
-    with pytest.raises(ConfigEntryError):
-        await hass.config_entries.async_setup(entry.entry_id)
+    await hass.config_entries.async_setup(entry.entry_id)
 
     assert entry.state is ConfigEntryState.SETUP_ERROR
+    assert "panel number" in str(getattr(entry, "error_reason", "")).lower()
 
 
 async def test_duplicate_panel_number_raises_config_entry_error(hass):
@@ -74,11 +78,10 @@ async def test_duplicate_panel_number_raises_config_entry_error(hass):
     second = _entry(**{CONF_PANEL_NUMBER: 1})
     second.add_to_hass(hass)
 
-    with pytest.raises(ConfigEntryError) as error:
-        await hass.config_entries.async_setup(second.entry_id)
+    await hass.config_entries.async_setup(second.entry_id)
 
-    assert "already used" in str(error.value)
     assert second.state is ConfigEntryState.SETUP_ERROR
+    assert "already used" in str(getattr(second, "error_reason", ""))
 
 
 async def test_find_client_only_matches_the_same_panel_number(hass):
