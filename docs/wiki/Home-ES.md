@@ -2,7 +2,7 @@
 
 # Panel de Alarma Visonic para Home Assistant
 
-**Versión actual:** [`1.1.1`](https://github.com/ShaneGooseman/visonic/releases/tag/v1.1.1) — [notas de la release](https://github.com/ShaneGooseman/visonic/wiki/Version-History-ES) · [Historial de cambios](https://github.com/ShaneGooseman/visonic/blob/master/CHANGELOG.md)
+**Versión actual:** [`1.1.2`](https://github.com/ShaneGooseman/visonic/releases/tag/v1.1.2) — [notas de la release](https://github.com/ShaneGooseman/visonic/wiki/Version-History-ES) · [Historial de cambios](https://github.com/ShaneGooseman/visonic/blob/master/CHANGELOG.md)
 
 **Integración personalizada local** para Home Assistant (bifurcada de [davesmeghead/visonic](https://github.com/davesmeghead/visonic) y mantenida en [ShaneGooseman/visonic](https://github.com/ShaneGooseman/visonic)).
 
@@ -37,6 +37,7 @@ Este fork se versiona de forma independiente del proyecto original. La versión 
 
 | Versión | Fecha | Novedades |
 |---|---|---|
+| [`1.1.2`](https://github.com/ShaneGooseman/visonic/releases/tag/v1.1.2) | 2026-11-28 | Infraestructura de calidad: configuración de Ruff/Mypy fijada, verja con trinquete que impide que crezca la deuda técnica documentada, workflow de CI y guarda de dependencias del manifiesto. Sin cambios de comportamiento; declara el requisito que faltaba, `aioesphomeapi`. |
 | [`1.1.1`](https://github.com/ShaneGooseman/visonic/releases/tag/v1.1.1) | 2026-11-28 | Coherencia de versión: la versión declarada coincide con el tag y la release publicados. Sin cambios de código ni de comportamiento respecto a `1.1.0`. |
 | [`1.1.0`](https://github.com/ShaneGooseman/visonic/releases/tag/v1.1.0) | 2026-11-28 | Rendimiento e infraestructura de pruebas: camino de recepción ×3,35 más rápido sin cambios de comportamiento, arnés de regresión con snapshots del protocolo, banco del camino de recepción y nueva página bilingüe (Desarrollo y pruebas). |
 | [`1.0.1`](https://github.com/ShaneGooseman/visonic/releases/tag/v1.0.1) | 2026-11-28 | Permite editar las opciones de la integración en cualquier momento (`OptionsFlow` combina `data` y `options`), añade descripciones explicativas (`data_description`) en la interfaz (ES/EN), pruebas unitarias y documentación actualizada. |

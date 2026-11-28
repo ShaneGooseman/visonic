@@ -139,7 +139,7 @@ skipping the log-only checksum calculation on a failed PDU.
 3. Re-run the tests. If a golden snapshot differs and the change was not meant to alter behaviour, **revert**.
 4. Re-run the benchmark and record the delta in the pull request.
 
-## Known issues (not fixed as of `1.1.1`)
+## Known issues (not fixed as of `1.1.2`)
 
 These were found while auditing the receive path and are documented here so they are not lost. Severities reflect
 impact on stability or functionality.

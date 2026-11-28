@@ -7,6 +7,27 @@ This fork is versioned independently from the upstream project. The version that
 - Canonical change history: [`CHANGELOG.md`](https://github.com/ShaneGooseman/visonic/blob/master/CHANGELOG.md)
 - All releases: [Releases](https://github.com/ShaneGooseman/visonic/releases)
 
+## `1.1.2` — 2026-11-28
+
+Release: [`v1.1.2`](https://github.com/ShaneGooseman/visonic/releases/tag/v1.1.2)
+
+Quality-infrastructure release: **no behaviour change** with respect to `1.1.1`. It records the technical debt that
+already existed so that it can only go down, and fixes one dependency that could stop the integration from loading on
+a clean installation. See [Development and testing](https://github.com/ShaneGooseman/visonic/wiki/Development-and-Testing)
+for how to run the gates.
+
+### Added
+- **`pyproject.toml`** with the Ruff rule set (`E9`, `F`, `B`, `I`) and the Mypy configuration pinned, so the numbers are reproducible instead of depending on the installed tool version.
+- **Ratchet quality gate** (`scripts/quality_gate.py` + `scripts/quality_baseline.json`): fails when a file gains findings, when a new file starts reporting, or when a rule code that was clean starts firing. Improvements are reported and locked in with `--update`.
+- **`Quality gates` CI workflow** on every push and pull request, with pinned tool versions.
+- **Manifest dependency guard** (`tests/test_manifest_dependencies.py`), checked in both directions: every import-time third-party module must be declared, and modules provided by Home Assistant must not be.
+
+### Fixed
+- **`aioesphomeapi` declared in `manifest.json`:** it was imported at integration load time without being a requirement, which breaks the import on a clean installation where the ESPHome integration is not installed. Left unpinned on purpose; `requests` stays undeclared because it is a Home Assistant dependency and hassfest rejects declaring it.
+
+### Notes
+- New baselines: **Ruff 263**, **Mypy 367**, zero-tolerance tier **0**, **42 tests**. The previously documented 670/399 were measured with no rule set pinned and counting `examples/`, so they were not reproducible.
+
 ## `1.1.1` — 2026-11-28
 
 Release: [`v1.1.1`](https://github.com/ShaneGooseman/visonic/releases/tag/v1.1.1)

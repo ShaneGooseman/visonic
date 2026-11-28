@@ -6,7 +6,7 @@ y el versionado [SemVer](https://semver.org/lang/es/).
 All notable changes to this fork. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)
 and [SemVer](https://semver.org/).
 
-## [Unreleased]
+## [1.1.2] - 2026-11-28
 
 Infraestructura de calidad. **Sin cambios de código de ejecución**: la integración se comporta igual que en `1.1.1`.
 

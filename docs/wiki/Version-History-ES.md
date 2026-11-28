@@ -7,6 +7,27 @@ Este fork se versiona de forma independiente del proyecto original. La versión 
 - Historial canónico de cambios: [`CHANGELOG.md`](https://github.com/ShaneGooseman/visonic/blob/master/CHANGELOG.md)
 - Todas las releases: [Releases](https://github.com/ShaneGooseman/visonic/releases)
 
+## `1.1.2` — 2026-11-28
+
+Release: [`v1.1.2`](https://github.com/ShaneGooseman/visonic/releases/tag/v1.1.2)
+
+Release de infraestructura de calidad: **sin cambios de comportamiento** respecto a `1.1.1`. Registra la deuda
+técnica que ya existía para que solo pueda bajar, y corrige una dependencia que podía impedir que la integración
+cargara en una instalación limpia. Ver [Desarrollo y pruebas](https://github.com/ShaneGooseman/visonic/wiki/Development-and-Testing-ES)
+para saber cómo ejecutar las verjas.
+
+### Añadido
+- **`pyproject.toml`** con el conjunto de reglas de Ruff (`E9`, `F`, `B`, `I`) y la configuración de Mypy fijados, de modo que las cifras son reproducibles y no dependen de la versión de la herramienta instalada.
+- **Verja de calidad con trinquete** (`scripts/quality_gate.py` + `scripts/quality_baseline.json`): falla cuando un fichero gana hallazgos, cuando aparece uno nuevo con hallazgos o cuando una regla que estaba limpia empieza a saltar. Las mejoras se reportan y se consolidan con `--update`.
+- **Workflow `Quality gates`** en cada push y pull request, con las versiones de las herramientas fijadas.
+- **Guarda de dependencias del manifiesto** (`tests/test_manifest_dependencies.py`), comprobada en ambas direcciones: todo módulo de terceros importado al cargar debe estar declarado, y los módulos que aporta Home Assistant no deben estarlo.
+
+### Corregido
+- **`aioesphomeapi` declarado en `manifest.json`:** se importaba al cargar la integración sin figurar como requisito, lo que rompe la importación en una instalación limpia en la que no esté instalada la integración ESPHome. Se deja sin fijar a propósito; `requests` sigue sin declararse porque es una dependencia de Home Assistant y hassfest rechaza declararla.
+
+### Notas
+- Nuevas líneas base: **Ruff 263**, **Mypy 367**, tier de tolerancia cero **0**, **42 tests**. Las cifras anteriores (670/399) se midieron sin conjunto de reglas fijado y contando `examples/`, así que no eran reproducibles.
+
 ## `1.1.1` — 2026-11-28
 
 Release: [`v1.1.1`](https://github.com/ShaneGooseman/visonic/releases/tag/v1.1.1)
