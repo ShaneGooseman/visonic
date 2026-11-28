@@ -7,6 +7,30 @@ This fork is versioned independently from the upstream project. The version that
 - Canonical change history: [`CHANGELOG.md`](https://github.com/ShaneGooseman/visonic/blob/master/CHANGELOG.md)
 - All releases: [Releases](https://github.com/ShaneGooseman/visonic/releases)
 
+## `1.1.0` — 2026-11-28
+
+Release: [`v1.1.0`](https://github.com/ShaneGooseman/visonic/releases/tag/v1.1.0)
+
+Performance and test-infrastructure release: **no observable behaviour change** (verified byte-by-byte with the new
+golden-frame harness, see [Development and testing](https://github.com/ShaneGooseman/visonic/wiki/Development-and-Testing)).
+
+### Added
+- **Golden-frame regression harness (`tests/test_protocol_golden.py`) + snapshots (`tests/golden/`):** runs the real protocol layer without Home Assistant and locks the exact bytes written to the panel/proxy, the dispatch route of all 27 message types with their log text, the emitted events and the decoded state, in both `POWERLINK` and `POWERLINK_BRIDGED` modes.
+- **Receive-path micro-benchmark (`tests/bench_protocol_rx.py`).**
+- **"Development and testing" wiki page** with the verification procedure and the pending findings list.
+
+### Performance
+- Removed the three closures created for **every received byte** and stopped rebuilding the dispatch table (plus three eager `toString()` of the whole PDU) on every packet.
+- Lazy logging in the receive path: no hex-dump of the PDU nor expected-response rebuild when debug logging is off; the log-only checksum is no longer computed on a failed PDU.
+- `VisonicClient.strlog` is now a `deque(maxlen=1000)` instead of a list with `pop(0)`.
+- Unused start-up imports removed from `core/client.py`; `translateLanguage` no longer formats large lists on every start-up.
+
+Reference measurement: **×3.35** receive throughput at `WARNING` level and **×2.36** at `DEBUG`.
+
+### Notes
+- Two defects found by the harness are documented but **not fixed** (message `A3`/`A6` sequence-byte validation and a `KeyError` risk in the zone-type lookup).
+- Behaviour-changing work (reconnection, `reset_vars`, entity clean-up, event coalescing) is deliberately deferred until it can be validated against a physical panel or a running `visonic_proxy`.
+
 ## `1.0.1` — 2026-11-28
 
 Release: [`v1.0.1`](https://github.com/ShaneGooseman/visonic/releases/tag/v1.0.1)

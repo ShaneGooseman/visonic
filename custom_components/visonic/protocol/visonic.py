@@ -3016,69 +3016,78 @@ class ProtocolBase(AlPanelInterfaceHelper, AlPanelDataStream, MyChecksumCalc):
         self.pmIncomingPduLen = 0
         self.pmFlexibleLength = 0
 
+    def _process_crc_failure(self):
+        """Account for a PDU that failed validation (was a closure created per byte)."""
+        msgType = self.ReceiveData[1]
+        if msgType != Receive.UNKNOWN_F1:  # ignore CRC errors on F1 message
+            self.pmCrcErrorCount += 1
+            if self.pmCrcErrorCount >= MAX_CRC_ERROR:
+                self.pmCrcErrorCount = 0
+                interval = self._getUTCTimeFunction() - self.pmFirstCRCErrorTime
+                if interval <= timedelta(seconds=CRC_ERROR_PERIOD):
+                    self._report_problem(AlTerminationType.CRC_ERROR)
+                self.pmFirstCRCErrorTime = self._getUTCTimeFunction()
+
+    def _send_ack(self, data : bytearray | None = None):
+        """Send an acknowledge back to the panel (was a closure created per byte)."""
+        if data is None:
+            data = bytearray()
+
+        iscommand = data is not None and len(data) > 2 and data[1] >= 0x40   # command message types
+        panel_state_enrolled = not self.pmDownloadMode and self.PanelMode in [AlPanelMode.STANDARD_PLUS, AlPanelMode.POWERLINK_BRIDGED, AlPanelMode.POWERLINK]
+
+        # There are 2 types of acknowledge that we can send to the panel
+        #    Normal    : For a normal message
+        #    Powerlink : For when we are in powerlink mode
+        if iscommand and panel_state_enrolled:             # When in Std+, PL Mode and message type is at or above 0x40
+            message = pmSendMsg[Send.ACK_PLINK]
+        else:
+            message = pmSendMsg[Send.ACK]   # MSG_ACK
+        assert message is not None
+        e = VisonicListEntry(command=message)
+        self._add_message_to_send_queue(message = e, priority = MessagePriority.ACK)
+
+    def _process_received_message(self, ackneeded, debugp, data, msg):
+        """Validate the response set, log it and hand the PDU to the packet callback."""
+        # Unknown Message has been received
+        msgType = data[1]
+        # Send an ACK if needed
+        if ackneeded:
+            self._send_ack(data=data)
+
+        # Check response
+        if len(self.pmExpectedResponse) > 0:   # 2 is a simple acknowledge from the panel so ignore those
+            # We've sent something and are waiting for a reponse - this is it
+            if msgType in self.pmExpectedResponse:
+                self.pmExpectedResponse.remove(msgType)
+
+        # Logging is guarded: under OBFUS most control messages carry
+        # DebugLevel.CMD, so this block used to hex-dump the whole PDU and rebuild
+        # the expected-response list for every A0/A3/A5/A6/A7/AB/AC/AD packet even
+        # when debug logging was disabled.
+        if data is not None and debugp != DebugLevel.NONE and log.isEnabledFor(logging.DEBUG):
+            response_list = [hex(no).upper() for no in self.pmExpectedResponse]
+            if debugp == DebugLevel.FULL:
+                log.debug(
+                    "[processReceivedMessage] Received %s   raw data %s          response list %s",
+                    msg, toString(data), response_list,
+                )
+            else:
+                log.debug(
+                    "[processReceivedMessage] Received %s   raw data %s          response list %s",
+                    msg, toString(data[1:4]), response_list,
+                )
+
+        # Handle the message
+        if self.packet_callback is not None:
+            self.packet_callback(data)
+
     # Process one received byte at a time to build up the received PDU (Protocol Description Unit)
     #       self.pmIncomingPduLen is only used in this function
     #       self.pmCrcErrorCount is only used in this function
     #       self.pmCurrentPDU is only used in this function
     def _handle_received_byte(self, data):
         """Process a single byte as incoming data."""
-
-        def processCRCFailure():
-            msgType = self.ReceiveData[1]
-            if msgType != Receive.UNKNOWN_F1:  # ignore CRC errors on F1 message
-                self.pmCrcErrorCount += 1
-                if self.pmCrcErrorCount >= MAX_CRC_ERROR:
-                    self.pmCrcErrorCount = 0
-                    interval = self._getUTCTimeFunction() - self.pmFirstCRCErrorTime
-                    if interval <= timedelta(seconds=CRC_ERROR_PERIOD):
-                        self._report_problem(AlTerminationType.CRC_ERROR)
-                    self.pmFirstCRCErrorTime = self._getUTCTimeFunction()
-
-        def processReceivedMessage(ackneeded, debugp, data, msg):
-            # Unknown Message has been received
-            msgType = data[1]
-            # log.debug(f"[data receiver] *** Received validated message {hexify(msgType)}   data {toString(data)}")
-            # Send an ACK if needed
-            if ackneeded:
-                # log.debug(f"[data receiver] Sending an ack as needed by last panel status message {hexify(msgType)}")
-                sendAck(data=data)
-
-            # Check response
-            #tmplength = len(self.pmExpectedResponse)
-            if len(self.pmExpectedResponse) > 0:  # and msgType != 2:   # 2 is a simple acknowledge from the panel so ignore those
-                # We've sent something and are waiting for a reponse - this is it
-                if msgType in self.pmExpectedResponse:
-                    # while msgType in self.pmExpectedResponse:
-                    self.pmExpectedResponse.remove(msgType)
-
-            if data is not None and debugp == DebugLevel.FULL:
-                log.debug(f"[processReceivedMessage] Received {msg}   raw data {toString(data)}          response list {[hex(no).upper() for no in self.pmExpectedResponse]}")
-            elif data is not None and debugp == DebugLevel.CMD:
-                log.debug(f"[processReceivedMessage] Received {msg}   raw data {toString(data[1:4])}          response list {[hex(no).upper() for no in self.pmExpectedResponse]}")
-
-            # Handle the message
-            if self.packet_callback is not None:
-                self.packet_callback(data)
-
-        # Send an achnowledge back to the panel
-        def sendAck(data=bytearray(b"")):
-            """ Send ACK if packet is valid """
-
-            iscommand = data is not None and len(data) > 2 and data[1] >= 0x40   # command message types
-            panel_state_enrolled = not self.pmDownloadMode and self.PanelMode in [AlPanelMode.STANDARD_PLUS, AlPanelMode.POWERLINK_BRIDGED, AlPanelMode.POWERLINK]
-
-            # There are 2 types of acknowledge that we can send to the panel
-            #    Normal    : For a normal message
-            #    Powerlink : For when we are in powerlink mode
-            #if not isbase and panel_state_enrolled and ispm:
-            if iscommand and panel_state_enrolled:             # When in Std+, PL Mode and message type is at or above 0x40
-                message = pmSendMsg[Send.ACK_PLINK]
-            else:
-                message = pmSendMsg[Send.ACK]   # MSG_ACK
-            assert message is not None
-            e = VisonicListEntry(command=message)
-            self._add_message_to_send_queue(message = e, priority = MessagePriority.ACK)
-
 
         if self.suspendAllOperations:
             return
@@ -3151,8 +3160,9 @@ class ProtocolBase(AlPanelInterfaceHelper, AlPanelDataStream, MyChecksumCalc):
             self.ReceiveData.append(data)  # add byte to the message buffer
             if self.pmCurrentPDU.ignorechecksum or self._validatePDU(self.ReceiveData):  # if the message passes CRC checks then process it
                 # We've got a validated message
-                log.debug(f"[data receiver] Validated PDU: Got Validated PDU type {hexify(int(self.ReceiveData[1]))}   data {toString(self.ReceiveData)}")
-                processReceivedMessage(ackneeded=self.pmCurrentPDU.ackneeded, debugp=self.pmCurrentPDU.debugprint, msg=self.pmCurrentPDU.msg, data=self.ReceiveData)
+                if log.isEnabledFor(logging.DEBUG):
+                    log.debug("[data receiver] Validated PDU: Got Validated PDU type %s   data %s", hexify(self.ReceiveData[1]), toString(self.ReceiveData))
+                self._process_received_message(ackneeded=self.pmCurrentPDU.ackneeded, debugp=self.pmCurrentPDU.debugprint, msg=self.pmCurrentPDU.msg, data=self.ReceiveData)
                 self.resetMessageData()
 
         elif (self.pmIncomingPduLen == 0 and data == Packet.FOOTER) or (pdu_len + 1 == self.pmIncomingPduLen): # postamble (the +1 is to include the current data byte)
@@ -3165,52 +3175,58 @@ class ProtocolBase(AlPanelInterfaceHelper, AlPanelDataStream, MyChecksumCalc):
                 #log.debug(f"[data receiver] Building PDU: Got Validated PDU type {hexify(int(msgType))}   data {toString(self.ReceiveData)}")
                 if self.pmCurrentPDU.varlenbytepos < 0:  # is it an unknown message i.e. varlenbytepos is -1
                     log.warning(f"[data receiver] Received Valid but Unknown PDU {hex(msgType)}")
-                    sendAck()  # assume we need to send an ack for an unknown message
+                    self._send_ack()  # assume we need to send an ack for an unknown message
                 else:  # Process the received known message
-                    processReceivedMessage(ackneeded=self.pmCurrentPDU.ackneeded, debugp=self.pmCurrentPDU.debugprint, msg=self.pmCurrentPDU.msg, data=self.ReceiveData)
+                    self._process_received_message(ackneeded=self.pmCurrentPDU.ackneeded, debugp=self.pmCurrentPDU.debugprint, msg=self.pmCurrentPDU.msg, data=self.ReceiveData)
                 self.resetMessageData()
             else:
-                # CRC check failed
-                a = self._calculateCRC(self.ReceiveData[1:-2])[0]  # this is just used to output to the log file
+                # CRC check failed.
+                # The recomputed checksum is only ever used to build log messages, so it
+                # is no longer calculated up-front for every failed PDU.
                 if len(self.ReceiveData) > PACKET_MAX_SIZE:
                     # If the length exceeds the max PDU size from the panel then stop and resync
-                    log.warning(f"[data receiver] PDU with CRC error Message = {toString(self.ReceiveData)}   checksum calcs {hex(a).upper()}")
-                    processCRCFailure()
+                    log.warning("[data receiver] PDU with CRC error Message = %s   checksum calcs %s",
+                                toString(self.ReceiveData), hex(self._calculateCRC(self.ReceiveData[1:-2])[0]).upper())
+                    self._process_crc_failure()
                     self.resetMessageData()
                 elif self.pmIncomingPduLen == 0:
                     if msgType in pmReceiveMsg:
                         # A known message with zero length and an incorrect checksum. Reset the message data and resync
-                        log.warning(f"[data receiver] Warning : Construction of zero length incoming packet validation failed - Message = {toString(self.ReceiveData)}  checksum calcs {hex(a).upper()}")
+                        log.warning("[data receiver] Warning : Construction of zero length incoming packet validation failed - Message = %s  checksum calcs %s",
+                                    toString(self.ReceiveData), hex(self._calculateCRC(self.ReceiveData[1:-2])[0]).upper())
 
                         # Send an ack even though the its an invalid packet to prevent the panel getting confused
                         if self.pmCurrentPDU.ackneeded:
-                            # log.debug(f"[data receiver] Sending an ack as needed by last panel status message {hexify(msgType)}")
-                            sendAck(data=self.ReceiveData)
+                            self._send_ack(data=self.ReceiveData)
 
                         # Dump the message and carry on
-                        processCRCFailure()
+                        self._process_crc_failure()
                         self.resetMessageData()
                     else:  # if msgType != Receive.UNKNOWN_F1:        # ignore CRC errors on F1 message
                         # When self.pmIncomingPduLen == 0 then the message is unknown, the length is not known and we're waiting for a Packet.FOOTER where the checksum is correct, so carry on
-                        log.debug(f"[data receiver] Building PDU: Length is {len(self.ReceiveData)} bytes (apparently PDU not complete)  {toString(self.ReceiveData)}  checksum calcs {hex(a).upper()}")
+                        if log.isEnabledFor(logging.DEBUG):
+                            log.debug("[data receiver] Building PDU: Length is %s bytes (apparently PDU not complete)  %s  checksum calcs %s",
+                                      len(self.ReceiveData), toString(self.ReceiveData), hex(self._calculateCRC(self.ReceiveData[1:-2])[0]).upper())
                 else:
                     # When here then the message is a known message type of the correct length but has failed it's validation
-                    log.warning(f"[data receiver] Warning : Construction of incoming packet validation failed - Message = {toString(self.ReceiveData)}   checksum calcs {hex(a).upper()}")
+                    log.warning("[data receiver] Warning : Construction of incoming packet validation failed - Message = %s   checksum calcs %s",
+                                toString(self.ReceiveData), hex(self._calculateCRC(self.ReceiveData[1:-2])[0]).upper())
 
                     # Send an ack even though the its an invalid packet to prevent the panel getting confused
                     if self.pmCurrentPDU.ackneeded:
                         # log.debug(f"[data receiver] Sending an ack as needed by last panel status message {hexify(msgType)}")
-                        sendAck(data=self.ReceiveData)
+                        self._send_ack(data=self.ReceiveData)
 
                     # Dump the message and carry on
-                    processCRCFailure()
+                    self._process_crc_failure()
                     self.resetMessageData()
 
         elif pdu_len <= PACKET_MAX_SIZE:
             # log.debug(f"[data receiver] Current PDU {toString(self.ReceiveData)}   adding {hexify(data)}")
             self.ReceiveData.append(data)
         else:
-            log.debug(f"[data receiver] Dumping Current PDU {toString(self.ReceiveData)}")
+            if log.isEnabledFor(logging.DEBUG):
+                log.debug("[data receiver] Dumping Current PDU %s", toString(self.ReceiveData))
             self.resetMessageData()
         # log.debug(f"[data receiver] Building PDU {toString(self.ReceiveData)}")
 
@@ -3247,6 +3263,52 @@ class ProtocolBase(AlPanelInterfaceHelper, AlPanelDataStream, MyChecksumCalc):
             #)
             #log.info("Putting command on the queue")
             self.loop.call_soon_threadsafe(self.SendQueue.put_nowait, (int(priority), e) )            
+
+# Decode table used by PacketHandling._handle_msgtype.
+#    condition : key into pmDecodeCondition, evaluated with the four "process*" flags
+#    handler   : method name on PacketHandling, resolved with getattr() at call time
+#    pushchange: value used when the handler returns None
+#    message   : format string for the "message ignored" debug line (built on demand)
+# The table used to be rebuilt (with a fresh namedtuple class) on every received
+# packet, including three eagerly formatted toString() of the whole PDU.
+DecodeMessageEntry = collections.namedtuple('DecodeMessageEntry', 'condition handler pushchange message')
+
+_DECODE_CONDITION_FUNCS = {
+    "always"   : lambda processAB, processNormalData, processB0, processDownload: True,
+    "never"    : lambda processAB, processNormalData, processB0, processDownload: False,
+    "download" : lambda processAB, processNormalData, processB0, processDownload: processDownload,
+    "normal"   : lambda processAB, processNormalData, processB0, processDownload: processNormalData,
+    "ab"       : lambda processAB, processNormalData, processB0, processDownload: processAB,
+    "b0"       : lambda processAB, processNormalData, processB0, processDownload: processB0,
+}
+
+pmDecodeMessage = {
+    Receive.ACKNOWLEDGE       : DecodeMessageEntry("always"  , "_handle_msgtype02", False, None ),  # ACK
+    Receive.TIMEOUT           : DecodeMessageEntry("always"  , "_handle_msgtype06", False, None ),  # Timeout
+    Receive.UNKNOWN_07        : DecodeMessageEntry("always"  , "_handle_msgtype07", False, None ),  # No idea what this means
+    Receive.ACCESS_DENIED     : DecodeMessageEntry("always"  , "_handle_msgtype08", False, None ),  # Access Denied
+    Receive.LOOPBACK_TEST     : DecodeMessageEntry("always"  , "_handle_msgtype0B", False, None ),  # LOOPBACK TEST, STOP (0x0B) IS THE FIRST COMMAND SENT TO THE PANEL WHEN THIS INTEGRATION STARTS
+    Receive.EXIT_DOWNLOAD     : DecodeMessageEntry("always"  , "_handle_msgtype0F", False, None ),  # Exit
+    Receive.UNKNOWN_1F        : DecodeMessageEntry("never"   , None               , False, "WARNING: Message 0x1F is not decoded" ),
+    Receive.NOT_USED          : DecodeMessageEntry("never"   , None               , False, "WARNING: Message 0x22 is not decoded, are you using an old Powermax Panel as this is not supported?" ),
+    Receive.DOWNLOAD_RETRY    : DecodeMessageEntry("always"  , "_handle_msgtype25", False, None ),  # Download retry
+    Receive.DOWNLOAD_SETTINGS : DecodeMessageEntry("download", "_handle_msgtype33", False, "Received 33 Message, we are in {panel_mode} mode (so I'm ignoring the message), data: {packet}"),  # Settings send after a MSGV_START
+    Receive.PANEL_INFO        : DecodeMessageEntry("always"  , "_handle_msgtype3C", False, None ),  # Message when start the download
+    Receive.DOWNLOAD_BLOCK    : DecodeMessageEntry("download", "_handle_msgtype3F", False, "Received 3F Message, we are in {panel_mode} mode (so I'm ignoring the message), data: {packet}"),  # Download information
+    Receive.EVENT_LOG         : DecodeMessageEntry("normal"  , "_handle_msgtypeA0", False, None ),  # Event log
+    Receive.ZONE_NAMES        : DecodeMessageEntry("normal"  , "_handle_msgtypeA3",  True, None ),  # Zone Names
+    Receive.STATUS_UPDATE     : DecodeMessageEntry("normal"  , "_handle_msgtypeA5",  True, None ),  # Zone Information/Update
+    Receive.ZONE_TYPES        : DecodeMessageEntry("normal"  , "_handle_msgtypeA6",  True, None ),  # Zone Types
+    Receive.PANEL_STATUS      : DecodeMessageEntry("normal"  , "_handle_msgtypeA7",  True, None ),  # Panel Information/Update
+    Receive.POWERLINK         : DecodeMessageEntry("ab"      , "_handle_msgtypeAB",  True, "Received AB Message, we are in {panel_mode} mode and Download is set to {process_download} (so I'm ignoring the message), data: {packet}"),  #
+    Receive.X10_NAMES         : DecodeMessageEntry("normal"  , "_handle_msgtypeAC",  True, None ),  # X10 Names
+    Receive.IMAGE_MGMT        : DecodeMessageEntry("normal"  , "_handle_msgtypeAD",  True, None ),  # No idea what this means, it might ...  send it just before transferring F4 video data ?????
+    Receive.POWERMASTER       : DecodeMessageEntry("b0"      , "_handle_msgtypeB0",  True, None ),  #
+    Receive.IMAGE_DATA        : DecodeMessageEntry("normal"  , "_handle_msgtypeF4",  None, None ),  # F4 Message from a Powermaster, can't decode it yet but this will accept it and ignore it
+    Receive.REDIRECT          : DecodeMessageEntry("always"  , "_handle_msgtypeC0", False, None ),
+    Receive.PROXY_COMMAND     : DecodeMessageEntry("always"  , "_handle_msgtypeE1", False, None ),
+    Receive.PROXY             : DecodeMessageEntry("always"  , "_handle_msgtypeE0", False, None )
+}
 
 # This class performs transactions based on messages (ProtocolBase is the raw data)
 class PacketHandling(ProtocolBase):
@@ -4057,50 +4119,23 @@ class PacketHandling(ProtocolBase):
         pushchange = False
         log.debug(f"[_processReceivedPacket] {Receive(packet[1]).name if packet[1] in Receive else f'Unknown Message Type {packet[1]}' } {processAB=} {processB0=} {processNormalData=} {processDownload=}")
 
-        # Leave this here as it needs to be created dynamically to create the condition and message columns
-        DecodeMessage = collections.namedtuple('DecodeMessage', 'condition, func, pushchange, message')
-        _decodeMessageFunction = {
-            Receive.ACKNOWLEDGE       : DecodeMessage(                True , self._handle_msgtype02, False, None ),  # ACK
-            Receive.TIMEOUT           : DecodeMessage(                True , self._handle_msgtype06, False, None ),  # Timeout
-            Receive.UNKNOWN_07        : DecodeMessage(                True , self._handle_msgtype07, False, None ),  # No idea what this means
-            Receive.ACCESS_DENIED     : DecodeMessage(                True , self._handle_msgtype08, False, None ),  # Access Denied
-            Receive.LOOPBACK_TEST     : DecodeMessage(                True , self._handle_msgtype0B, False, None ),  # # LOOPBACK TEST, STOP (0x0B) IS THE FIRST COMMAND SENT TO THE PANEL WHEN THIS INTEGRATION STARTS
-            Receive.EXIT_DOWNLOAD     : DecodeMessage(                True , self._handle_msgtype0F, False, None ),  # Exit
-            Receive.UNKNOWN_1F        : DecodeMessage(               False , None                 , False, "WARNING: Message 0x1F is not decoded" ),
-            Receive.NOT_USED          : DecodeMessage(               False , None                 , False, "WARNING: Message 0x22 is not decoded, are you using an old Powermax Panel as this is not supported?" ),
-            Receive.DOWNLOAD_RETRY    : DecodeMessage(                True , self._handle_msgtype25, False, None ),  # Download retry
-            Receive.DOWNLOAD_SETTINGS : DecodeMessage(     processDownload , self._handle_msgtype33, False, f"Received 33 Message, we are in {self.PanelMode.name} mode (so I'm ignoring the message), data: {toString(packet)}"),  # Settings send after a MSGV_START
-            Receive.PANEL_INFO        : DecodeMessage(                True , self._handle_msgtype3C, False, None ),  # Message when start the download
-            Receive.DOWNLOAD_BLOCK    : DecodeMessage(     processDownload , self._handle_msgtype3F, False, f"Received 3F Message, we are in {self.PanelMode.name} mode (so I'm ignoring the message), data: {toString(packet)}"),  # Download information
-            Receive.EVENT_LOG         : DecodeMessage(   processNormalData , self._handle_msgtypeA0, False, None ),  # Event log
-            Receive.ZONE_NAMES        : DecodeMessage(   processNormalData , self._handle_msgtypeA3,  True, None ),  # Zone Names
-            Receive.STATUS_UPDATE     : DecodeMessage(   processNormalData , self._handle_msgtypeA5,  True, None ),  # Zone Information/Update
-            Receive.ZONE_TYPES        : DecodeMessage(   processNormalData , self._handle_msgtypeA6,  True, None ),  # Zone Types
-            Receive.PANEL_STATUS      : DecodeMessage(   processNormalData , self._handle_msgtypeA7,  True, None ),  # Panel Information/Update
-            Receive.POWERLINK         : DecodeMessage(           processAB , self._handle_msgtypeAB,  True, f"Received AB Message, we are in {self.PanelMode.name} mode and Download is set to {processDownload} (so I'm ignoring the message), data: {toString(packet)}"),  # 
-            Receive.X10_NAMES         : DecodeMessage(   processNormalData , self._handle_msgtypeAC,  True, None ),  # X10 Names
-            Receive.IMAGE_MGMT        : DecodeMessage(   processNormalData , self._handle_msgtypeAD,  True, None ),  # No idea what this means, it might ...  send it just before transferring F4 video data ?????
-            Receive.POWERMASTER       : DecodeMessage(           processB0 , self._handle_msgtypeB0,  True, None ),  # 
-            Receive.IMAGE_DATA        : DecodeMessage(   processNormalData , self._handle_msgtypeF4,  None, None ),  # F4 Message from a Powermaster, can't decode it yet but this will accept it and ignore it
-            Receive.REDIRECT          : DecodeMessage(                True , self._handle_msgtypeC0, False, None ),
-            Receive.PROXY_COMMAND     : DecodeMessage(                True , self._handle_msgtypeE1, False, None ),
-            Receive.PROXY             : DecodeMessage(                True , self._handle_msgtypeE0, False, None )
-        }
+        entry = pmDecodeMessage.get(packet[1])
+        if entry is None:
+            # Unknown/Unhandled packet type
+            if processNormalData or processAB:
+                log.debug(f"[_processReceivedPacket] Unknown/Unhandled packet type {toString(packet)}")
+            return pushchange
 
-        if len(packet) < 4:  # there must at least be a header, command, checksum and footer
-            log.warning(f"[_processReceivedPacket] Received invalid packet structure, not processing it {toString(packet)}")
-        elif packet[1] in _decodeMessageFunction:
-            dm = _decodeMessageFunction[packet[1]]
-            if dm.condition:
-                pushchange = dm.func(packet[2:-2])    # Use the return value if the function returns
-                if pushchange is None:
-                    pushchange = dm.pushchange        # If the function does not return a value then use the dm value
-            elif dm.message is not None:
-                log.debug(f"[_processReceivedPacket]     {dm.message}")
-            else:
-                log.debug(f"[_processReceivedPacket]     Received data not processed, data bytes are {toString(packet)}")
-        elif processNormalData or processAB:
-            log.debug(f"[_processReceivedPacket] Unknown/Unhandled packet type {toString(packet)}")
+        if _DECODE_CONDITION_FUNCS[entry.condition](processAB, processNormalData, processB0, processDownload):
+            pushchange = getattr(self, entry.handler)(packet[2:-2])    # Use the return value if the function returns
+            if pushchange is None:
+                pushchange = entry.pushchange        # If the function does not return a value then use the entry value
+        elif entry.message is not None:
+            # Formatted lazily: building this string (toString of the whole PDU) on
+            # every packet was pure overhead while the message was never used.
+            log.debug(f"[_processReceivedPacket]     {entry.message.format(panel_mode = self.PanelMode.name, packet = toString(packet), process_download = processDownload)}")
+        else:
+            log.debug(f"[_processReceivedPacket]     Received data not processed, data bytes are {toString(packet)}")
         return pushchange
 
     def _handle_msgtype02(self, data):  # ACK

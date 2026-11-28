@@ -40,6 +40,9 @@ Full documentation is maintained in this repository's Wiki (and mirrored under [
 
 Release history is tracked in [`CHANGELOG.md`](CHANGELOG.md).
 
+How to verify a change (regression harness, benchmarks, quality gates and the list of known issues):
+[Development & Testing](https://github.com/ShaneGooseman/visonic/wiki/Development-and-Testing).
+
 ## Configuration
 Set up this integration from the **Settings → Devices & Services** page within Home Assistant (manual Ethernet/USB setup, Zeroconf auto-discovery for compatible proxies, and in-place reconfiguration are supported).
 To install via HACS, add `https://github.com/ShaneGooseman/visonic` as a custom repository (category: *Integration*) in HACS, install it, and restart Home Assistant.
@@ -76,6 +79,9 @@ Toda la documentación actualizada está disponible en la Wiki de este repositor
 - **English:** [Wiki Home](https://github.com/ShaneGooseman/visonic/wiki) (local copy: [`docs/wiki/Home.md`](docs/wiki/Home.md))
 
 El historial de versiones se mantiene en [`CHANGELOG.md`](CHANGELOG.md).
+
+Cómo verificar un cambio (arnés de regresión, benchmarks, verjas de calidad y lista de problemas conocidos):
+[Desarrollo y pruebas](https://github.com/ShaneGooseman/visonic/wiki/Development-and-Testing-ES).
 
 ## Configuración
 Configura esta integración desde **Ajustes → Dispositivos y servicios** en Home Assistant (compatible con configuración manual Ethernet/USB, autodescubrimiento Zeroconf para proxies compatibles y reconfiguración sin borrar la integración).

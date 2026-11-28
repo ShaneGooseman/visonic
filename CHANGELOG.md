@@ -6,6 +6,66 @@ y el versionado [SemVer](https://semver.org/lang/es/).
 All notable changes to this fork. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)
 and [SemVer](https://semver.org/).
 
+## [1.1.0] - 2026-11-28
+
+Release centrada en **rendimiento del camino de recepción** y en la **red de seguridad de pruebas**, sin cambios de
+comportamiento observables. Se sube a `1.1.0` (minor) porque añade el arnés de regresión y su documentación; el
+comportamiento frente al panel y frente a `visonic_proxy` es equivalente al de `1.0.1`.
+
+### Español
+
+#### Añadido
+
+- **Arnés de regresión de tramas doradas** (`tests/test_protocol_golden.py`): ejecuta el `VisonicProtocol` real (la capa `protocol/` no importa `homeassistant`) y bloquea contra un snapshot versionado: los **bytes exactos** que el despatcher escribiría al panel o al proxy, la **ruta de despacho de los 27 tipos de mensaje** con su texto de log literal, los **eventos** emitidos al cliente y el **estado decodificado** (modo, particiones, sensores). Cubre los modos `POWERLINK` y `POWERLINK_BRIDGED`.
+- **Snapshots dorados** en `tests/golden/` con regeneración deliberada mediante `UPDATE_GOLDEN=1`.
+- **Micro-banco** (`tests/bench_protocol_rx.py`) para comparar el rendimiento del camino de recepción entre dos árboles de código.
+- **Página de wiki "Desarrollo y pruebas"** (EN/ES) con el procedimiento de verificación, las líneas base de calidad y la relación de hallazgos pendientes.
+
+#### Rendimiento
+
+- Se eliminan las tres funciones anidadas que se creaban por **cada byte** recibido en `_handle_received_byte` (`processCRCFailure`, `processReceivedMessage`, `sendAck`); pasan a ser los métodos `_process_crc_failure`, `_process_received_message` y `_send_ack`.
+- La tabla de despacho de `_handle_msgtype` deja de reconstruirse en cada paquete (creaba un `namedtuple` nuevo y formateaba tres `toString()` del PDU completo aunque no se fueran a usar): pasa a la constante de módulo `pmDecodeMessage`, y el mensaje de log se formatea solo si se va a emitir.
+- **Logging perezoso en el camino caliente:** ya no se hex-dumpea el PDU ni se reconstruye la lista de respuestas esperadas en cada mensaje `A0/A3/A5/A6/A7/AB/AC/AD` cuando el nivel de log está desactivado, y el CRC que solo servía para construir mensajes de log no se calcula al fallar un PDU.
+- `VisonicClient.strlog` pasa a `collections.deque(maxlen=1000)`: descartar la entrada más antigua deja de costar O(n) por línea (`list.pop(0)` movía hasta 1000 punteros).
+- Se eliminan imports no usados del arranque de la integración en `core/client.py` (`jinja2`, `aioesphomeapi`, `serialx`, `socket`, `threading`, `functools.partial`).
+- `translateLanguage` deja de formatear listas de 90 y 250 elementos en cada arranque y en cada `EVENT_CORE_CONFIG_UPDATE`.
+
+Medición de referencia (flujo de 1.404 B con tráfico representativo, 300 iteraciones, mismo equipo):
+**51 → 171 flujos/s con nivel `WARNING` (×3,35)** y **39 → 92 flujos/s con `DEBUG` (×2,36)**.
+
+#### Notas
+
+- **Sin cambios de comportamiento observables:** los cuatro snapshots (bytes hacia el proxy, despacho, eventos y estado decodificado) son idénticos antes y después del refactor.
+- Se **documentan sin corregir** dos defectos detectados por el arnés: `_handle_msgtypeA3` y `_handle_msgtypeA6` no validan el byte de secuencia (`data[1] == 0` produce `IndexError`) y `pmZoneTypeKey[...]` con índice directo puede lanzar `KeyError`.
+- Cambios de comportamiento **aplazados a propósito** (reconexión y `setPanelBaud`, `reset_vars`, limpieza de entidades, coalescing de eventos) por requerir validación con panel físico o con el proxy en marcha.
+
+### English
+
+#### Added
+
+- **Golden-frame regression harness** (`tests/test_protocol_golden.py`): drives the real `VisonicProtocol` (the `protocol/` layer does not import `homeassistant`) and locks against a versioned snapshot: the **exact bytes** the dispatcher would write to the panel or the proxy, the **dispatch route of all 27 message types** with their literal log text, the **events** raised to the client and the **decoded state** (mode, partitions, sensors). Covers both `POWERLINK` and `POWERLINK_BRIDGED`.
+- **Golden snapshots** under `tests/golden/`, refreshed deliberately with `UPDATE_GOLDEN=1`.
+- **Micro-benchmark** (`tests/bench_protocol_rx.py`) to compare receive-path throughput between two code trees.
+- **"Development and testing" wiki page** (EN/ES) with the verification procedure, the quality baselines and the list of pending findings.
+
+#### Performance
+
+- The three nested functions created for **every received byte** in `_handle_received_byte` (`processCRCFailure`, `processReceivedMessage`, `sendAck`) are gone; they are now the `_process_crc_failure`, `_process_received_message` and `_send_ack` methods.
+- The `_handle_msgtype` dispatch table is no longer rebuilt on every packet (it created a fresh `namedtuple` and eagerly formatted three `toString()` of the whole PDU even when unused): it is now the module-level `pmDecodeMessage` constant, and the log message is formatted only when it is going to be emitted.
+- **Lazy logging in the hot path:** the PDU is no longer hex-dumped nor the expected-response list rebuilt on every `A0/A3/A5/A6/A7/AB/AC/AD` message when debug logging is off, and the checksum that only fed log messages is no longer calculated on a failed PDU.
+- `VisonicClient.strlog` now uses `collections.deque(maxlen=1000)`: dropping the oldest entry is no longer O(n) per line (`list.pop(0)` shifted up to 1000 pointers).
+- Unused imports removed from the integration start-up path in `core/client.py` (`jinja2`, `aioesphomeapi`, `serialx`, `socket`, `threading`, `functools.partial`).
+- `translateLanguage` no longer formats 90- and 250-element lists on every start-up and on every `EVENT_CORE_CONFIG_UPDATE`.
+
+Reference measurement (a 1,404 B stream of representative traffic, 300 iterations, same machine):
+**51 → 171 streams/s at `WARNING` level (×3.35)** and **39 → 92 streams/s at `DEBUG` (×2.36)**.
+
+#### Notes
+
+- **No observable behaviour change:** all four snapshots (bytes towards the proxy, dispatch, events and decoded state) are identical before and after the refactor.
+- Two defects found by the harness are **documented but not fixed**: `_handle_msgtypeA3` and `_handle_msgtypeA6` do not validate the sequence byte (`data[1] == 0` raises `IndexError`) and `pmZoneTypeKey[...]` with a direct index can raise `KeyError`.
+- Behaviour-changing work is **deliberately deferred** (reconnection and `setPanelBaud`, `reset_vars`, entity clean-up, event coalescing) because it needs validation against a physical panel or a running proxy.
+
 ## [1.0.1] - 2026-11-28
 
 ### Español

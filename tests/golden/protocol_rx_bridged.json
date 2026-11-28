@@ -1,0 +1,527 @@
+{
+  "events": [
+    [
+      "PUSH_CHANGE",
+      {}
+    ],
+    [
+      "PUSH_CHANGE",
+      {}
+    ],
+    [
+      "PUSH_CHANGE",
+      {}
+    ],
+    [
+      "PUSH_CHANGE",
+      {}
+    ],
+    [
+      "PUSH_CHANGE",
+      {}
+    ],
+    [
+      "PUSH_CHANGE",
+      {}
+    ],
+    [
+      "PUSH_CHANGE",
+      {}
+    ],
+    [
+      "PUSH_CHANGE",
+      {}
+    ],
+    [
+      "PUSH_CHANGE",
+      {}
+    ],
+    [
+      "PUSH_CHANGE",
+      {}
+    ],
+    [
+      "PUSH_CHANGE",
+      {}
+    ]
+  ],
+  "tx_queue": [
+    [
+      2,
+      "Ack Powerlink",
+      "02 43",
+      [],
+      []
+    ],
+    [
+      2,
+      "Ack Powerlink",
+      "02 43",
+      [],
+      []
+    ],
+    [
+      2,
+      "Ack Powerlink",
+      "02 43",
+      [],
+      []
+    ],
+    [
+      2,
+      "Ack Powerlink",
+      "02 43",
+      [],
+      []
+    ],
+    [
+      2,
+      "Ack Powerlink",
+      "02 43",
+      [],
+      []
+    ],
+    [
+      2,
+      "Ack Powerlink",
+      "02 43",
+      [],
+      []
+    ],
+    [
+      2,
+      "Ack Powerlink",
+      "02 43",
+      [],
+      []
+    ],
+    [
+      2,
+      "Ack Powerlink",
+      "02 43",
+      [],
+      []
+    ],
+    [
+      2,
+      "Ack Powerlink",
+      "02 43",
+      [],
+      []
+    ],
+    [
+      2,
+      "Ack Powerlink",
+      "02 43",
+      [],
+      []
+    ],
+    [
+      2,
+      "Ack Powerlink",
+      "02 43",
+      [],
+      []
+    ],
+    [
+      2,
+      "Ack",
+      "02",
+      [],
+      []
+    ],
+    [
+      2,
+      "Ack",
+      "02",
+      [],
+      []
+    ],
+    [
+      2,
+      "Ack",
+      "02",
+      [],
+      []
+    ],
+    [
+      2,
+      "Ack",
+      "02",
+      [],
+      []
+    ],
+    [
+      2,
+      "Ack",
+      "02",
+      [],
+      []
+    ],
+    [
+      2,
+      "Ack",
+      "02",
+      [],
+      []
+    ],
+    [
+      2,
+      "Ack",
+      "02",
+      [],
+      []
+    ],
+    [
+      2,
+      "Ack",
+      "02",
+      [],
+      []
+    ],
+    [
+      2,
+      "Ack",
+      "02",
+      [],
+      []
+    ]
+  ],
+  "state": {
+    "panel_mode": "POWERLINK_BRIDGED",
+    "panel_type": 8,
+    "panel_model": "PowerMaster 30",
+    "power_master": true,
+    "partitions": [],
+    "panel_status_dict": {
+      "Download Message Retries": 0,
+      "Download Timeout": 0,
+      "Panel Model": "PowerMaster 30",
+      "Power Master": "Yes",
+      "Protocol Version": "1.9.6.9",
+      "Watchdog Timeout (Past 24 Hours)": 0,
+      "Watchdog Timeout (Total)": 0,
+      "alarm": "none",
+      "battery_level": 100,
+      "bypass": false,
+      "emulationmode": "powerlink_bridged",
+      "memory": false,
+      "ready": false,
+      "state": "unknown",
+      "tamper": false,
+      "trouble": "none"
+    },
+    "sensors": [],
+    "switches": []
+  },
+  "log": [
+    [
+      "DEBUG",
+      "[processReceivedMessage] Received Panel Info   raw data 0d 3c 00 00 00 00 3f 08 00 00 00 00 7c 0a          response list []"
+    ],
+    [
+      "DEBUG",
+      "[_processReceivedPacket] PANEL_INFO processAB=False processB0=True processNormalData=True processDownload=False"
+    ],
+    [
+      "DEBUG",
+      "[_set_data_from_panel_type] Setting Download Code from the Default value 5650 to the default Panel Value OBFUSCATED"
+    ],
+    [
+      "DEBUG",
+      "[handle_msgtype3C] PanelType=8 : PowerMaster 30 , Model=63   Powermaster True"
+    ],
+    [
+      "DEBUG",
+      "[_processReceivedPacket] ACKNOWLEDGE processAB=False processB0=True processNormalData=True processDownload=False"
+    ],
+    [
+      "DEBUG",
+      "[processReceivedMessage] Received Timeout   raw data 06 f9 0a          response list []"
+    ],
+    [
+      "DEBUG",
+      "[_processReceivedPacket] TIMEOUT processAB=False processB0=True processNormalData=True processDownload=False"
+    ],
+    [
+      "DEBUG",
+      "[handle_msgtype06] Timeout Received"
+    ],
+    [
+      "DEBUG",
+      "[processReceivedMessage] Received Unknown 07   raw data 07 f8 0a          response list []"
+    ],
+    [
+      "DEBUG",
+      "[_processReceivedPacket] UNKNOWN_07 processAB=False processB0=True processNormalData=True processDownload=False"
+    ],
+    [
+      "DEBUG",
+      "[handle_msgtype07] No idea what this message means, data = "
+    ],
+    [
+      "DEBUG",
+      "[processReceivedMessage] Received Access Denied   raw data 08 f7 0a          response list []"
+    ],
+    [
+      "DEBUG",
+      "[_processReceivedPacket] ACCESS_DENIED processAB=False processB0=True processNormalData=True processDownload=False"
+    ],
+    [
+      "DEBUG",
+      "[handle_msgtype08] Access Denied  len 0 data "
+    ],
+    [
+      "DEBUG",
+      "[processReceivedMessage] Received Loopback Test   raw data 0d 0b f4 0a          response list []"
+    ],
+    [
+      "DEBUG",
+      "[_processReceivedPacket] LOOPBACK_TEST processAB=False processB0=True processNormalData=True processDownload=False"
+    ],
+    [
+      "WARNING",
+      "[handle_msgtype0B] LOOPBACK TEST SUCCESS, Counter is 1"
+    ],
+    [
+      "DEBUG",
+      "[processReceivedMessage] Received Exit Download   raw data 0f f0 0a          response list []"
+    ],
+    [
+      "DEBUG",
+      "[_processReceivedPacket] EXIT_DOWNLOAD processAB=False processB0=True processNormalData=True processDownload=False"
+    ],
+    [
+      "DEBUG",
+      "[handle_msgtype0F] Exit    data is "
+    ],
+    [
+      "DEBUG",
+      "[processReceivedMessage] Received Do not know what this is   raw data 0d 1f e0 0a          response list []"
+    ],
+    [
+      "DEBUG",
+      "[_processReceivedPacket] UNKNOWN_1F processAB=False processB0=True processNormalData=True processDownload=False"
+    ],
+    [
+      "DEBUG",
+      "[_processReceivedPacket]     WARNING: Message 0x1F is not decoded"
+    ],
+    [
+      "DEBUG",
+      "[processReceivedMessage] Received Download Retry   raw data 25 00 00          response list []"
+    ],
+    [
+      "DEBUG",
+      "[_processReceivedPacket] DOWNLOAD_RETRY processAB=False processB0=True processNormalData=True processDownload=False"
+    ],
+    [
+      "DEBUG",
+      "[handle_msgtype25] Download Retry, have to wait 0 seconds     data is 00 00 00 00 00 00 00 00 00 00"
+    ],
+    [
+      "DEBUG",
+      "[_processReceivedPacket] DOWNLOAD_SETTINGS processAB=False processB0=True processNormalData=True processDownload=False"
+    ],
+    [
+      "DEBUG",
+      "[_processReceivedPacket]     Received 33 Message, we are in POWERLINK_BRIDGED mode (so I'm ignoring the message), data: 0d 33 00 00 00 00 00 00 00 00 00 00 cc 0a"
+    ],
+    [
+      "DEBUG",
+      "[processReceivedMessage] Received Panel Info   raw data 0d 3c 00 00 00 00 00 00 00 00 00 00 c3 0a          response list []"
+    ],
+    [
+      "DEBUG",
+      "[_processReceivedPacket] PANEL_INFO processAB=False processB0=True processNormalData=True processDownload=False"
+    ],
+    [
+      "DEBUG",
+      "[handle_msgtype3C] Not Processed as already got Panel Details"
+    ],
+    [
+      "DEBUG",
+      "[processReceivedMessage] Received Event Log (A0)   raw data a0 00 00          response list []"
+    ],
+    [
+      "DEBUG",
+      "[_processReceivedPacket] EVENT_LOG processAB=False processB0=True processNormalData=True processDownload=False"
+    ],
+    [
+      "DEBUG",
+      "[processReceivedMessage] Received Status Update (A5)   raw data a5 00 00          response list []"
+    ],
+    [
+      "DEBUG",
+      "[_processReceivedPacket] STATUS_UPDATE processAB=False processB0=True processNormalData=True processDownload=False"
+    ],
+    [
+      "DEBUG",
+      "[processReceivedMessage] Received Powerlink (AB)   raw data ab 00 00          response list []"
+    ],
+    [
+      "DEBUG",
+      "[_processReceivedPacket] POWERLINK processAB=False processB0=True processNormalData=True processDownload=False"
+    ],
+    [
+      "DEBUG",
+      "[_processReceivedPacket]     Received AB Message, we are in POWERLINK_BRIDGED mode and Download is set to False (so I'm ignoring the message), data: 0d ab 00 00 00 00 00 00 00 00 00 00 00 54 0a"
+    ],
+    [
+      "DEBUG",
+      "[processReceivedMessage] Received X10 Names   raw data ac 00 00          response list []"
+    ],
+    [
+      "DEBUG",
+      "[_processReceivedPacket] X10_NAMES processAB=False processB0=True processNormalData=True processDownload=False"
+    ],
+    [
+      "DEBUG",
+      "[handle_msgtypeAC]  data 00 00 00 00 00 00 00 00 00 00 00"
+    ],
+    [
+      "DEBUG",
+      "[processReceivedMessage] Received JPG Mgmt   raw data ad 00 00          response list []"
+    ],
+    [
+      "DEBUG",
+      "[_processReceivedPacket] IMAGE_MGMT processAB=False processB0=True processNormalData=True processDownload=False"
+    ],
+    [
+      "DEBUG",
+      "[handle_msgtypeAD]  data 00 00 00 00 00 00 00 00 00 00 00"
+    ],
+    [
+      "DEBUG",
+      "[processReceivedMessage] Received Zone Names (A3)   raw data a3 01 01          response list []"
+    ],
+    [
+      "DEBUG",
+      "[_processReceivedPacket] ZONE_NAMES processAB=False processB0=True processNormalData=True processDownload=False"
+    ],
+    [
+      "DEBUG",
+      "[handle_MsgTypeA3] Packet = 01 01 00 00 00 00 00 00 00 00 00"
+    ],
+    [
+      "DEBUG",
+      "            Message Count is 1   offset=0     self.PanelMode = POWERLINK_BRIDGED"
+    ],
+    [
+      "DEBUG",
+      "[processReceivedMessage] Received Zone types (A6)   raw data a6 01 01          response list []"
+    ],
+    [
+      "DEBUG",
+      "[_processReceivedPacket] ZONE_TYPES processAB=False processB0=True processNormalData=True processDownload=False"
+    ],
+    [
+      "DEBUG",
+      "[handle_MsgTypeA6] Packet = 01 01 1e 1e 1e 1e 1e 1e 1e 1e 1e"
+    ],
+    [
+      "DEBUG",
+      "            Message Count is 1   offset=0     self.PanelMode=POWERLINK_BRIDGED"
+    ],
+    [
+      "DEBUG",
+      "                        Zone type for sensor 1 is 00 : non-alarm"
+    ],
+    [
+      "DEBUG",
+      "                        Zone type for sensor 2 is 00 : non-alarm"
+    ],
+    [
+      "DEBUG",
+      "                        Zone type for sensor 3 is 00 : non-alarm"
+    ],
+    [
+      "DEBUG",
+      "                        Zone type for sensor 4 is 00 : non-alarm"
+    ],
+    [
+      "DEBUG",
+      "                        Zone type for sensor 5 is 00 : non-alarm"
+    ],
+    [
+      "DEBUG",
+      "                        Zone type for sensor 6 is 00 : non-alarm"
+    ],
+    [
+      "DEBUG",
+      "                        Zone type for sensor 7 is 00 : non-alarm"
+    ],
+    [
+      "DEBUG",
+      "                        Zone type for sensor 8 is 00 : non-alarm"
+    ],
+    [
+      "DEBUG",
+      "[processReceivedMessage] Received Proxy   raw data 0d e0 00 00 00 00 00 00 00 1f 0a          response list []"
+    ],
+    [
+      "DEBUG",
+      "[_processReceivedPacket] PROXY processAB=False processB0=True processNormalData=True processDownload=False"
+    ],
+    [
+      "DEBUG",
+      "[handle_msgtypeE0]  Visonic Proxy Status   Alarm: Disconnected    Visonic: Disconnected    HA: Disconnected    Proxy: No    Stealth: No    Download: No"
+    ],
+    [
+      "DEBUG",
+      "[processReceivedMessage] Received Proxy Cmd Ringback   raw data 0d e1 00 00 00 1e 0a          response list []"
+    ],
+    [
+      "DEBUG",
+      "[_processReceivedPacket] PROXY_COMMAND processAB=False processB0=True processNormalData=True processDownload=False"
+    ],
+    [
+      "INFO",
+      "Integration has received a proxy command ringback, this indicates that Rx and Tx are incorrectly connected. Are you testing Ringback?"
+    ],
+    [
+      "DEBUG",
+      "[processReceivedMessage] Received Status Update (A5)   raw data a5 00 00          response list []"
+    ],
+    [
+      "DEBUG",
+      "[_processReceivedPacket] STATUS_UPDATE processAB=False processB0=True processNormalData=True processDownload=False"
+    ],
+    [
+      "DEBUG",
+      "[processReceivedMessage] Received Status Update (A5)   raw data a5 00 00          response list []"
+    ],
+    [
+      "DEBUG",
+      "[_processReceivedPacket] STATUS_UPDATE processAB=False processB0=True processNormalData=True processDownload=False"
+    ],
+    [
+      "DEBUG",
+      "[handle_msgtypeA5]      Unknown A5 Message: 00 00 01 00 00 00 00 00 00 00 00"
+    ],
+    [
+      "DEBUG",
+      ":NotKnown: [handle_msgtypeA5]              This A5 Message is different to last time key='handle_msgtypeA5_0'  old=00 00 00 00 00 00 00 00 00 00 00   new=00 00 01 00 00 00 00 00 00 00 00"
+    ],
+    [
+      "DEBUG",
+      "[processReceivedMessage] Received Powerlink (AB)   raw data ab 03 00          response list []"
+    ],
+    [
+      "DEBUG",
+      "[_processReceivedPacket] POWERLINK processAB=False processB0=True processNormalData=True processDownload=False"
+    ],
+    [
+      "DEBUG",
+      "[_processReceivedPacket]     Received AB Message, we are in POWERLINK_BRIDGED mode and Download is set to False (so I'm ignoring the message), data: 0d ab 03 00 00 00 00 00 00 00 00 00 43 0e 0a"
+    ],
+    [
+      "WARNING",
+      "[data receiver] Warning : Construction of incoming packet unknown - Message Type 0XFF"
+    ],
+    [
+      "DEBUG",
+      "[data receiver] Building PDU: Length is 7 bytes (apparently PDU not complete)  0d ff 00 0d 02 fd 0a  checksum calcs 0XF0"
+    ]
+  ]
+}

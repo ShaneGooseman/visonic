@@ -7,6 +7,30 @@ Este fork se versiona de forma independiente del proyecto original. La versión 
 - Historial canónico de cambios: [`CHANGELOG.md`](https://github.com/ShaneGooseman/visonic/blob/master/CHANGELOG.md)
 - Todas las releases: [Releases](https://github.com/ShaneGooseman/visonic/releases)
 
+## `1.1.0` — 2026-11-28
+
+Release: [`v1.1.0`](https://github.com/ShaneGooseman/visonic/releases/tag/v1.1.0)
+
+Release de rendimiento e infraestructura de pruebas: **sin cambios de comportamiento observables** (verificado byte a
+byte con el nuevo arnés de tramas doradas, ver [Desarrollo y pruebas](https://github.com/ShaneGooseman/visonic/wiki/Development-and-Testing-ES)).
+
+### Añadido
+- **Arnés de regresión de tramas doradas (`tests/test_protocol_golden.py`) y snapshots (`tests/golden/`):** ejecuta el protocolo real sin Home Assistant y bloquea los bytes exactos que se escriben al panel/proxy, la ruta de despacho de los 27 tipos de mensaje con su texto de log, los eventos emitidos y el estado decodificado, en los modos `POWERLINK` y `POWERLINK_BRIDGED`.
+- **Micro-banco del camino de recepción (`tests/bench_protocol_rx.py`).**
+- **Página de wiki "Desarrollo y pruebas"** con el procedimiento de verificación y la lista de hallazgos pendientes.
+
+### Rendimiento
+- Se eliminan las tres funciones anidadas que se creaban por **cada byte** recibido y la tabla de despacho deja de reconstruirse (junto con tres `toString()` del PDU completo) en cada paquete.
+- Logging perezoso en el camino de recepción: no se hex-dumpea el PDU ni se reconstruye la lista de respuestas esperadas con el log desactivado; el CRC que solo servía para logs ya no se calcula al fallar un PDU.
+- `VisonicClient.strlog` pasa a `deque(maxlen=1000)` en lugar de lista con `pop(0)`.
+- Se eliminan imports no usados del arranque en `core/client.py` y `translateLanguage` deja de formatear listas grandes en cada arranque.
+
+Medición de referencia: **×3,35** de rendimiento en recepción con nivel `WARNING` y **×2,36** con `DEBUG`.
+
+### Notas
+- Dos defectos detectados por el arnés quedan **documentados pero sin corregir** (validación del byte de secuencia en los mensajes `A3`/`A6` y riesgo de `KeyError` en la búsqueda del tipo de zona).
+- Los cambios de comportamiento (reconexión, `reset_vars`, limpieza de entidades, coalescing de eventos) se aplazan a propósito hasta poder validarlos con un panel físico o con `visonic_proxy` en marcha.
+
 ## `1.0.1` — 2026-11-28
 
 Release: [`v1.0.1`](https://github.com/ShaneGooseman/visonic/releases/tag/v1.0.1)

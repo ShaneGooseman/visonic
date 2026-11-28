@@ -247,8 +247,8 @@ def translateLanguage(hass):
     # Retrieve the names of the things that create the events from the language translations files ####
     ###################################################################################################
 
-    _LOGGER.debug(f"[translateLanguage] Home Assistant country is {str(hass.config.country)}")
-    _LOGGER.debug(f"[translateLanguage] Home Assistant language is {str(hass.config.language)}")
+    _LOGGER.debug("[translateLanguage] Home Assistant country is %s", str(hass.config.country))
+    _LOGGER.debug("[translateLanguage] Home Assistant language is %s", str(hass.config.language))
 
     en_vals = { key : async_translate_state(hass=hass, 
                                             domain=DOMAIN,
@@ -258,7 +258,7 @@ def translateLanguage(hass):
                                             translation_key=None)
                 for key in en_keys }
 
-    _LOGGER.debug(f"[translateLanguage] alarm control panel event_names translations {en_vals}")
+    _LOGGER.debug("[translateLanguage] alarm control panel event_names translations %s", en_vals)
 
     if len(en_vals) > 0:
         pmLogPowerMaxUser_t.clear()
@@ -273,9 +273,9 @@ def translateLanguage(hass):
             if v.pmas_include:
                 pmLogPowerMasterUser_t.extend([f"{w} {i:>02}" if v.pmas_autonumber else w for i in range(v.pmas_start, v.pmas_stop+1)])
                 
-        _LOGGER.debug(f"[translateLanguage] Replacing default English names with provided list:")
-        _LOGGER.debug(f"[translateLanguage]       pmLogPowerMaxUser_t    = {pmLogPowerMaxUser_t}")
-        _LOGGER.debug(f"[translateLanguage]       pmLogPowerMasterUser_t = {pmLogPowerMasterUser_t}")
+        _LOGGER.debug("[translateLanguage] Replacing default English names with provided list:")
+        _LOGGER.debug("[translateLanguage]       pmLogPowerMaxUser_t    = %s", pmLogPowerMaxUser_t)
+        _LOGGER.debug("[translateLanguage]       pmLogPowerMasterUser_t = %s", pmLogPowerMasterUser_t)
 
     # Retrieve the actions from the language translations files
     for key in range(len(pmLogEvent_t)):
@@ -289,7 +289,7 @@ def translateLanguage(hass):
         if tx_s != state:     # Check to see if it's just returned the state that I passed in i.e. to make sure the translation exists
             pmLogEvent_t[key] = tx_s
     
-    _LOGGER.debug(f"[translateLanguage] alarm control panel event_action translated {pmLogEvent_t}")
+    _LOGGER.debug("[translateLanguage] alarm control panel event_action translated %s", pmLogEvent_t)
 
 
 async def cleanup_stale_entities(hass : HomeAssistant, config_entry: ConfigEntry):

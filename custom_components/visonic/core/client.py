@@ -4,18 +4,11 @@ import collections
 from collections.abc import Callable
 from datetime import datetime, timezone
 from enum import IntEnum
-from functools import partial
 import logging
 import re
-import socket
-import threading
 from typing import Any
 
-import aioesphomeapi
-from jinja2 import Environment, FileSystemLoader
 from requests import ConnectTimeout, HTTPError
-import serialx
-from serialx import create_serial_connection
 
 from homeassistant.auth.permissions.const import POLICY_CONTROL, POLICY_READ
 from homeassistant.components import persistent_notification
@@ -141,7 +134,7 @@ from ..protocol.const import (
 )
 from ..protocol.visonic import VisonicProtocol
 
-CLIENT_VERSION = "1.0.0"
+CLIENT_VERSION = "1.1.0"
 
 MAX_CLIENT_LOG_ENTRIES = 1000
 
@@ -216,7 +209,10 @@ class VisonicClient:
         self.entry = entry
         # Get the user defined config
         self.config = cf.copy()
-        self.strlog = []
+        # Ring buffer of the client log shown in diagnostics. A deque with maxlen
+        # discards the oldest entry in O(1); the previous list + pop(0) shifted the
+        # whole buffer (up to 1000 pointers) on every single log line.
+        self.strlog: collections.deque[str] = collections.deque(maxlen=MAX_CLIENT_LOG_ENTRIES)
         self.panelident = panelident
         self.doingRestart = None
         self.logstate_debug(f"init panel {str(panelident)}  language {str(self.hass.config.language)}")
@@ -362,25 +358,19 @@ class VisonicClient:
         s = "P" + str(self.getPanelID()) + "  " + self._format_log_msg(msg, *args, **kwargs)
         _LOGGER.debug("%s", s)
         self.strlog.append(str(datetime.now(timezone.utc).astimezone()) + "  D " + s)
-        while len(self.strlog) > MAX_CLIENT_LOG_ENTRIES:
-            self.strlog.pop(0)
             
     def logstate_info(self, msg, *args, **kwargs):
         s = "P" + str(self.getPanelID()) + "  " + self._format_log_msg(msg, *args, **kwargs)
         _LOGGER.info(" %s", s)
         self.strlog.append(str(datetime.now(timezone.utc).astimezone()) + "  I " + s)
-        while len(self.strlog) > MAX_CLIENT_LOG_ENTRIES:
-            self.strlog.pop(0)
 
     def logstate_warning(self, msg, *args, **kwargs):
         s = "P" + str(self.getPanelID()) + "  " + self._format_log_msg(msg, *args, **kwargs)
         _LOGGER.warning("%s", s)
         self.strlog.append(str(datetime.now(timezone.utc).astimezone()) + "  W " + s)
-        while len(self.strlog) > MAX_CLIENT_LOG_ENTRIES:
-            self.strlog.pop(0)
 
-    def getStrLog(self):
-        return self.strlog
+    def getStrLog(self) -> list[str]:
+        return list(self.strlog)
 
     def getEntryID(self):
         return self.entry.entry_id if self.entry is not None else ""
