@@ -14,7 +14,6 @@ from pytest_homeassistant_custom_component.common import MockConfigEntry
 
 from custom_components.visonic.const import (
     CONF_DEVICE_TYPE,
-    CONF_ESPHOME_ENTITY_SELECT,
     CONF_PANEL_NUMBER,
     DOMAIN,
     VISONIC_UNIQUE_NAME,
@@ -87,7 +86,7 @@ async def test_ethernet_flow_reaches_the_parameters_step(hass, probe_ok):
 
     result = await hass.config_entries.flow.async_configure(
         result["flow_id"],
-        {CONF_HOST: HOST, CONF_PORT: PORT, CONF_ESPHOME_ENTITY_SELECT: ""},
+        {CONF_HOST: HOST, CONF_PORT: PORT},
     )
     assert result["type"] is data_entry_flow.FlowResultType.FORM
     assert result["step_id"] == "parameters1"
@@ -105,7 +104,7 @@ async def test_ethernet_flow_reports_an_unreachable_adapter(hass, probe_unreacha
     )
     result = await hass.config_entries.flow.async_configure(
         result["flow_id"],
-        {CONF_HOST: HOST, CONF_PORT: PORT, CONF_ESPHOME_ENTITY_SELECT: ""},
+        {CONF_HOST: HOST, CONF_PORT: PORT},
     )
 
     assert result["type"] is data_entry_flow.FlowResultType.FORM
