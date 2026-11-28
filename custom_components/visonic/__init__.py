@@ -13,7 +13,7 @@ from collections import namedtuple
 from .config_flow import async_validate_ethernet_connection
 from homeassistant.config_entries import ConfigEntry, ConfigEntryState
 from homeassistant.core import HomeAssistant, ServiceValidationError, valid_entity_id, ServiceCall, ServiceResponse, SupportsResponse
-from homeassistant.exceptions import ConfigEntryNotReady
+from homeassistant.exceptions import ConfigEntryError, ConfigEntryNotReady
 from homeassistant.helpers import config_validation as cv
 from homeassistant.components import persistent_notification
 from homeassistant.helpers.translation import async_translate_state
@@ -575,13 +575,17 @@ async def async_setup_entry(hass: HomeAssistant, entry: VisonicConfigEntry) -> b
         panel_id = int(conf[CONF_PANEL_NUMBER])
         #_LOGGER.debug(f"[Visonic Setup] Panel Config has panel number {panel_id}")
     else:
+        # Permanent problem: no amount of retrying will add the missing setting.
         _LOGGER.debug("[Visonic Setup] CONF_PANEL_NUMBER not in configuration, stopping configuration with an error")
-        return False
+        raise ConfigEntryError("The Visonic configuration is missing the panel number")
 
     # Check for unique panel ids or HA gets really confused and we end up make a big mess in the config files.
     if findClient(hass, panel_id) is not None:
         _LOGGER.error(f"[Visonic Setup] The Panel Number {panel_id} is not Unique, you already have a Panel with this Number")
-        return False
+        raise ConfigEntryError(
+            f"Panel number {panel_id} is already used by another Visonic entry; "
+            "change the panel number in one of the entries"
+        )
 
     # When here, panel_id should be unique in the panels configured so far.
     _LOGGER.debug(f"[Visonic Setup]       Panel Ident {panel_id}")
@@ -643,8 +647,12 @@ async def async_setup_entry(hass: HomeAssistant, entry: VisonicConfigEntry) -> b
         _LOGGER.error("[Visonic Setup] Visonic Panel could not be reached: [%s]", error)
         raise ConfigEntryNotReady
 
-    _LOGGER.debug(f"[Visonic Setup] Returning False for entry id {entry.entry_id}")
-    return False
+    # The connection could not be established even once. Home Assistant retries the
+    # setup with a backoff, which is what "the panel is temporarily unreachable"
+    # needs; the user's retry_connection_count only governs the reconnections the
+    # integration itself performs once it is loaded.
+    _LOGGER.debug(f"[Visonic Setup] Raising ConfigEntryNotReady for entry id {entry.entry_id}")
+    raise ConfigEntryNotReady(f"Visonic panel {panel_id} is not reachable")
 
 async def async_migrate_entry(hass: HomeAssistant, config_entry: VisonicConfigEntry) -> bool:
     """Migrate old schema configuration entry to new."""

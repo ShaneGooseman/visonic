@@ -59,6 +59,9 @@ class VisonicImage(ImageEntity):
         self._panel = client.getPanelID()
         self._attr_translation_key = VISONIC_TRANSLATION_KEY
         self._sensor_image = None
+        # Set here as well: the `available` property is read before any disconnect,
+        # and mark_disconnected/rebind_device were the only places initialising it.
+        self._is_available = visonic_device.isEnrolled()
         #_LOGGER.debug(f"************* image init ************** Sensor ID {self._dname}     Sensor Type {visonic_device.getSensorType()}")
         self._attr_unique_id = slugify(self._name + "_image")
         self._attr_name = "Image"
@@ -119,6 +122,11 @@ class VisonicImage(ImageEntity):
                         self.async_write_ha_state()
         else:
             _LOGGER.debug("changeHandler: image on change called but sensor is not defined")
+
+    @property
+    def available(self) -> bool:
+        """Return True while the panel connection is up and the sensor is enrolled."""
+        return self._is_available
 
     @property
     def extra_state_attributes(self):

@@ -6,6 +6,46 @@ y el versionado [SemVer](https://semver.org/lang/es/).
 All notable changes to this fork. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)
 and [SemVer](https://semver.org/).
 
+## [Unreleased]
+
+Etapa 1: corrección de defectos de funcionalidad sin tocar la temporización de las comunicaciones.
+
+### Español
+
+#### Corregido
+
+- **Servicio `alarm_panel_zoneinfo` y eventos de comando:** los `entity_id` se construían concatenando datos del panel (`binary_sensor.visonic_z01`), que no es el identificador que genera Home Assistant (`binary_sensor.visonic_z01_zone`), así que todas las entradas publicadas apuntaban a entidades inexistentes. Ahora se resuelven desde las entidades que el cliente ya tiene registradas, con el `entity_registry` como respaldo, lo que además respeta los renombrados del usuario. Si una entidad todavía no existe, se omite la entrada en lugar de publicar un identificador falso.
+- **`async_setup_entry`:** deja de devolver `False`, que dejaba la entrada en `SETUP_ERROR` sin reintento ni mensaje. La falta de número de panel o un número duplicado lanzan `ConfigEntryError` (problema permanente, requiere acción del usuario) y un panel inalcanzable lanza `ConfigEntryNotReady`, de modo que Home Assistant reintenta el alta con retroceso exponencial. La opción `retry_connection_count` sigue gobernando solo las reconexiones internas de la integración.
+- **Guardas del decodificador:** `_handle_msgtypeA3` y `_handle_msgtypeA6` rechazan los paquetes con byte de secuencia 0 o truncados, en lugar de calcular un desplazamiento negativo y lanzar `IndexError` dentro del handler (la excepción se silenciaba en `data_received` y el paquete se perdía sin más rastro).
+- **Entidad de imagen:** expone `available`, de modo que pasa a no disponible cuando se pierde el panel; el estado se inicializa en el constructor, donde antes solo lo hacían `mark_disconnected` y `rebind_device`.
+
+#### Añadido
+
+- **`tests/test_entity_id_lookup.py`** (7 pruebas): fija la resolución de `entity_id` por dominio y sufijo de `unique_id`, incluido el caso de una entidad renombrada por el usuario y el de una entidad todavía no añadida.
+- **`tests/test_decoder_guards.py`** (6 pruebas): los fotogramas mal formados se ignoran y los válidos siguen procesándose. Ambas baterías se comprobaron por sabotaje (quitando la corrección, el test falla).
+
+#### Documentación
+
+- Se retira de la documentación la afirmación de que `pmZoneTypeKey[...]` podía lanzar `KeyError`: es una tupla de 17 elementos y el índice se enmascara con `& 0x0F`, así que no puede fallar. La versión "corregida" con `.get()` habría lanzado `AttributeError`, y la detectó el arnés de tramas doradas antes de llegar a ningún sitio.
+
+### English
+
+#### Fixed
+
+- **`alarm_panel_zoneinfo` service and command events:** entity IDs were built from panel data (`binary_sensor.visonic_z01`), which is not the identifier Home Assistant generates (`binary_sensor.visonic_z01_zone`), so every published entry pointed at an entity that does not exist. They are now resolved from the entities the client already tracks, with the entity registry as a fallback, which also respects user renames. When an entity does not exist yet the entry is omitted instead of publishing a fake identifier.
+- **`async_setup_entry`:** it no longer returns `False`, which left the entry in `SETUP_ERROR` with no retry and no message. A missing panel number or a duplicate one raise `ConfigEntryError` (permanent, needs user action) and an unreachable panel raises `ConfigEntryNotReady`, so Home Assistant retries the setup with exponential backoff. `retry_connection_count` still governs only the integration's internal reconnections.
+- **Decoder guards:** `_handle_msgtypeA3` and `_handle_msgtypeA6` reject packets with a zero sequence byte or a truncated payload instead of computing a negative offset and raising `IndexError` inside the handler (the exception was swallowed in `data_received` and the packet was lost without a trace).
+- **Image entity:** it now exposes `available`, so it becomes unavailable when the panel goes away; the state is initialised in the constructor, where only `mark_disconnected` and `rebind_device` used to set it.
+
+#### Added
+
+- **`tests/test_entity_id_lookup.py`** (7 tests): pins the entity ID resolution by domain and `unique_id` suffix, including a user-renamed entity and an entity that has not been added yet.
+- **`tests/test_decoder_guards.py`** (6 tests): malformed frames are ignored and valid ones are still processed. Both suites were verified by sabotage (removing the fix makes the test fail).
+
+#### Documentation
+
+- The claim that `pmZoneTypeKey[...]` could raise `KeyError` has been removed: it is a 17-element tuple and the index is masked with `& 0x0F`, so it cannot fail. The "fixed" version using `.get()` would have raised `AttributeError`, and the golden-frame harness caught it before it went anywhere.
+
 ## [1.1.2] - 2026-11-28
 
 Infraestructura de calidad. **Sin cambios de código de ejecución**: la integración se comporta igual que en `1.1.1`.
@@ -97,7 +137,7 @@ Medición de referencia (flujo de 1.404 B con tráfico representativo, 300 itera
 #### Notas
 
 - **Sin cambios de comportamiento observables:** los cuatro snapshots (bytes hacia el proxy, despacho, eventos y estado decodificado) son idénticos antes y después del refactor.
-- Se **documentan sin corregir** dos defectos detectados por el arnés: `_handle_msgtypeA3` y `_handle_msgtypeA6` no validan el byte de secuencia (`data[1] == 0` produce `IndexError`) y `pmZoneTypeKey[...]` con índice directo puede lanzar `KeyError`.
+- Se **documenta sin corregir** un defecto detectado por el arnés: `_handle_msgtypeA3` y `_handle_msgtypeA6` no validan el byte de secuencia (`data[1] == 0` produce `IndexError`). **Corrección posterior:** esta entrada citaba también un `KeyError` en `pmZoneTypeKey[...]`; se comprobó que no es reproducible, porque `pmZoneTypeKey` es una tupla de 17 elementos y el valor se enmascara con `& 0x0F`.
 - Cambios de comportamiento **aplazados a propósito** (reconexión y `setPanelBaud`, `reset_vars`, limpieza de entidades, coalescing de eventos) por requerir validación con panel físico o con el proxy en marcha.
 
 ### English
@@ -124,7 +164,7 @@ Reference measurement (a 1,404 B stream of representative traffic, 300 iteration
 #### Notes
 
 - **No observable behaviour change:** all four snapshots (bytes towards the proxy, dispatch, events and decoded state) are identical before and after the refactor.
-- Two defects found by the harness are **documented but not fixed**: `_handle_msgtypeA3` and `_handle_msgtypeA6` do not validate the sequence byte (`data[1] == 0` raises `IndexError`) and `pmZoneTypeKey[...]` with a direct index can raise `KeyError`.
+- One defect found by the harness is **documented but not fixed**: `_handle_msgtypeA3` and `_handle_msgtypeA6` do not validate the sequence byte (`data[1] == 0` raises `IndexError`). **Later correction:** this entry also mentioned a `KeyError` from `pmZoneTypeKey[...]`; it was verified not to be reproducible, because `pmZoneTypeKey` is a 17-element tuple and the value is masked with `& 0x0F`.
 - Behaviour-changing work is **deliberately deferred** (reconnection and `setPanelBaud`, `reset_vars`, entity clean-up, event coalescing) because it needs validation against a physical panel or a running proxy.
 
 ## [1.0.1] - 2026-11-28

@@ -191,7 +191,7 @@ def convertByteArray(s) -> bytearray:
 
 from .event_coordinator import PanelEventCoordinator
 from .event_log import resolve_allowed_log_path, write_panel_event_log_files
-from .registry import rationalise_panel_devices
+from .registry import find_entity_id, rationalise_panel_devices
 from .transport import (
     ClientVisonicProtocol,
     async_create_tcp_connection,
@@ -960,6 +960,31 @@ class VisonicClient:
 
         return _unregister
 
+    def _zone_entity_id(self, device_id: int, domain: str, friendly_name: str, unique_suffix: str) -> str | None:
+        """Resolve the entity_id Home Assistant assigned to a zone or X10 entity.
+
+        The zone-info service and the command events used to build the entity_id
+        from the panel data (``binary_sensor.visonic_z01``), which is not the id
+        Home Assistant generates for these entities (``binary_sensor.visonic_z01_zone``),
+        so every entry they published pointed at a non-existent entity.
+        """
+        tracked = self._switch_entities if domain == SWITCH_DOMAIN else self._sensor_entities
+        entity_id = find_entity_id(tracked.get(device_id, ()), domain, unique_suffix)
+        if entity_id is not None:
+            return entity_id
+
+        # The entity has not registered itself yet (a service call during start-up,
+        # or an entity created before the reload). Resolve it through the registries.
+        identifier = slugify(self.getDevicePrefix(self.panelident) + friendly_name).lower()
+        device_entry = dr.async_get(self.hass).async_get_device(identifiers={(DOMAIN, identifier)})
+        if device_entry is None:
+            return None
+        entity_registry = er.async_get(self.hass)
+        for entry in er.async_entries_for_device(entity_registry, device_entry.id):
+            if entry.domain == domain and str(entry.unique_id).endswith(unique_suffix):
+                return entry.entity_id
+        return None
+
     def _notify_entities_disconnected(self) -> None:
         """Mark bound sensor and switch entities unavailable while panel connection is down."""
         for entities in list(self._sensor_entities.values()):
@@ -1501,7 +1526,10 @@ class VisonicClient:
         datadict["zonetamper"] = []
         
         for s in self.sensor_list:
-            entname = Platform.BINARY_SENSOR + "." + self.getMyString() + s.createFriendlyName().lower()
+            entname = self._zone_entity_id(s.getDeviceID(), BINARY_SENSOR_DOMAIN, s.createFriendlyName(), "_sensor")
+            if entname is None:
+                self.logstate_debug(f"Zone {s.getDeviceID()} has no binary_sensor entity yet, leaving it out of the payload")
+                continue
             if s.isOpen():
                 datadict["open"].append(entname)
             if s.isBypass():
@@ -1774,17 +1802,23 @@ class VisonicClient:
         if await self.check_the_basics(call, "panel open zones"):
             status = True
             for sensor in self.sensor_list:
-                entname = self.getMyString() + sensor.createFriendlyName().lower()
-                sensors.append(BINARY_SENSOR_DOMAIN + "." + entname)
+                entname = self._zone_entity_id(sensor.getDeviceID(), BINARY_SENSOR_DOMAIN, sensor.createFriendlyName(), "_sensor")
+                if entname is None:
+                    self.logstate_debug(f"Zone {sensor.getDeviceID()} has no binary_sensor entity yet, leaving it out of the response")
+                    continue
+                sensors.append(entname)
                 if sensor.isOpen():
-                    open.append(BINARY_SENSOR_DOMAIN + "." + entname)
+                    open.append(entname)
                 if sensor.isBypass():
-                    bypass.append(BINARY_SENSOR_DOMAIN + "." + entname)
+                    bypass.append(entname)
                 if sensor.isLowBattery():
-                    battery.append(BINARY_SENSOR_DOMAIN + "." + entname)
+                    battery.append(entname)
             for x in self.x10_list:
-                entname = self.getMyString() + x.createFriendlyName().lower()
-                x10.append(SWITCH_DOMAIN + "." + entname)
+                entname = self._zone_entity_id(x.getDeviceID(), SWITCH_DOMAIN, x.createFriendlyName(), "_switch")
+                if entname is None:
+                    self.logstate_debug(f"X10 device {x.getDeviceID()} has no switch entity yet, leaving it out of the response")
+                    continue
+                x10.append(entname)
             self.logstate_debug(f"Get Panel zones: {open=}    {bypass=}")
         return { "valid": status,
                  "sensors": sensors,

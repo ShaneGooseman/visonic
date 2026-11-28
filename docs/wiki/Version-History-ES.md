@@ -61,7 +61,7 @@ byte con el nuevo arnés de tramas doradas, ver [Desarrollo y pruebas](https://g
 Medición de referencia: **×3,35** de rendimiento en recepción con nivel `WARNING` y **×2,36** con `DEBUG`.
 
 ### Notas
-- Dos defectos detectados por el arnés quedan **documentados pero sin corregir** (validación del byte de secuencia en los mensajes `A3`/`A6` y riesgo de `KeyError` en la búsqueda del tipo de zona).
+- Un defecto detectado por el arnés queda documentado (validación del byte de secuencia en los mensajes `A3`/`A6`). El riesgo de `KeyError` en la búsqueda del tipo de zona que se citaba aquí se comprobó posteriormente que no era reproducible y se retira de la lista de problemas conocidos.
 - Los cambios de comportamiento (reconexión, `reset_vars`, limpieza de entidades, coalescing de eventos) se aplazan a propósito hasta poder validarlos con un panel físico o con `visonic_proxy` en marcha.
 
 ## `1.0.1` — 2026-11-28

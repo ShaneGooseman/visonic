@@ -4339,6 +4339,12 @@ class PacketHandling(ProtocolBase):
 
     def _handle_msgtypeA3(self, data):
         """ MsgType=A3 - Zone Names """
+        # A CRC-valid A3 with a zero sequence byte used to compute offset = -8 and
+        # raise IndexError inside this handler, which dropped the packet (the
+        # exception is swallowed in data_received). Reject it explicitly instead.
+        if len(data) < 10 or int(data[1]) < 1:
+            log.warning(f"[handle_msgtypeA3] Truncated or invalid sequence, ignoring packet (len={len(data)}, sequence={data[1] if len(data) > 1 else 'n/a'})")
+            return
         log.debug(f"[handle_MsgTypeA3] Packet = {toString(data)}")
         msgCnt = int(data[0])
         offset = 8 * (int(data[1]) - 1)
@@ -4462,6 +4468,10 @@ class PacketHandling(ProtocolBase):
 
     def _handle_msgtypeA6(self, data):
         """ MsgType=A6 - Zone Types """
+        # See _handle_msgtypeA3: a zero sequence byte produced a negative offset.
+        if len(data) < 10 or int(data[1]) < 1:
+            log.warning(f"[handle_msgtypeA6] Truncated or invalid sequence, ignoring packet (len={len(data)}, sequence={data[1] if len(data) > 1 else 'n/a'})")
+            return
         log.debug(f"[handle_MsgTypeA6] Packet = {toString(data)}")
         msgCnt = int(data[0])
         offset = 8 * (int(data[1]) - 1)
@@ -4471,6 +4481,8 @@ class PacketHandling(ProtocolBase):
         for i in range(0, 8):
             # Save the Zone Type
             self.PanelSettings[PanelSetting.ZoneTypes][offset+i] = ((int(data[2+i])) - 0x1E) & 0x0F
+            # pmZoneTypeKey is a 17 element tuple and the value is masked to 0x0F,
+            # so the lookup below is always in range.
             log.debug(f"                        Zone type for sensor {offset+i+1} is {hexify((int(data[2+i])) - 0x1E)} : {pmZoneTypeKey[self.PanelSettings[PanelSetting.ZoneTypes][offset+i]]}")
             if self.PanelMode != AlPanelMode.POWERLINK and self.PanelMode != AlPanelMode.POWERLINK_BRIDGED and (offset+i) in self.SensorList:
                 self._update_sensor(sensor = offset+i)

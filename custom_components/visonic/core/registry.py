@@ -43,6 +43,29 @@ def filter_devices_by_panel_prefix(devices: list[Any], prefix: str) -> list[Any]
     return matched
 
 
+def find_entity_id(entities: Any, domain: str, unique_id_suffix: str) -> str | None:
+    """Return the entity_id of the tracked entity that matches a domain and unique_id suffix.
+
+    Home Assistant derives the entity_id from the device name plus the entity name
+    (``has_entity_name``), so it cannot be reconstructed from the panel data:
+    building it produced ids such as ``binary_sensor.visonic_z01`` that do not
+    exist, while the real one is ``binary_sensor.visonic_z01_zone``. Entities are
+    looked up among the ones the client already tracks, which also keeps working
+    after the user renames an entity.
+
+    Returns ``None`` when no tracked entity matches, so callers can omit the entry
+    instead of publishing an entity_id that does not exist.
+    """
+    for entity in entities:
+        entity_id = getattr(entity, "entity_id", None)
+        if not entity_id or not str(entity_id).startswith(f"{domain}."):
+            continue
+        unique_id = str(getattr(entity, "unique_id", "") or "")
+        if unique_id.endswith(unique_id_suffix):
+            return str(entity_id)
+    return None
+
+
 def rationalise_panel_devices(
     hass: Any,
     entry_id: str,

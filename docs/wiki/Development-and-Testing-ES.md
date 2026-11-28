@@ -34,7 +34,7 @@ python scripts/quality_gate.py               # Ruff + Mypy contra la línea base
 
 | Verja | Línea base | Notas |
 | --- | --- | --- |
-| `unittest` | **42 tests, todos en verde** | 32 funcionales + 6 de tramas doradas + 4 de dependencias del manifiesto |
+| `unittest` | **55 tests, todos en verde** | 32 funcionales + 6 de tramas doradas + 4 de dependencias del manifiesto + 7 de resolución de entidades + 6 de guardas del decodificador |
 | `ruff` (`E9`, `F`, `B`, `I`) | 263 hallazgos | Repositorio completo; conjunto de reglas fijado en `pyproject.toml`, `examples/` excluido |
 | `mypy` | 367 errores en 13 ficheros | Dominan `protocol/visonic.py` y `core/client.py` |
 | Tier de tolerancia cero | **0 hallazgos** | `E9`, `F63`, `F7`, `F82`, `F821`: errores de sintaxis y nombres indefinidos |
@@ -149,16 +149,11 @@ impacto en estabilidad o funcionalidad.
 | Crítica | Las entidades de alarma por partición se crean pero no se registran en `runtime_data`, así que una recarga deja entidades huérfanas y puede colisionar en `unique_id` | [`alarm_control_panel.py`](https://github.com/ShaneGooseman/visonic/blob/master/custom_components/visonic/alarm_control_panel.py) `async_add_alarm` |
 | Alta | `_add_message_to_send_queue` encola con `loop.call_soon_threadsafe` desde el propio bucle de eventos, así que el mensaje no está en la cola cuando el llamante la consulta; por eso `setPanelBaud` informa de éxito antes de enviar el comando | [`protocol/visonic.py`](https://github.com/ShaneGooseman/visonic/blob/master/custom_components/visonic/protocol/visonic.py) `_add_message_to_send_queue`, `setPanelBaud` |
 | Alta | `reset_vars()` asigna variables del secuenciador sin `nonlocal`, así que el estado no se reinicia realmente | [`protocol/visonic.py`](https://github.com/ShaneGooseman/visonic/blob/master/custom_components/visonic/protocol/visonic.py) `reset_vars` |
-| Alta | Los `entity_id` de la respuesta del servicio de zonas y de los eventos de comando se construyen a mano (`binary_sensor.visonic_z01`) y no coinciden con los reales (`binary_sensor.visonic_z01_zone`) | [`core/client.py`](https://github.com/ShaneGooseman/visonic/blob/master/custom_components/visonic/core/client.py) `_populateSensorDictionary`, `async_service_panel_zoneinfo` |
 | Alta | `cleanup_stale_entities` usa un patrón que ningún `entity_id` real cumple, así que nunca elimina nada | [`__init__.py`](https://github.com/ShaneGooseman/visonic/blob/master/custom_components/visonic/__init__.py) |
-| Alta | `async_setup_entry` devuelve `False` en lugar de lanzar `ConfigEntryError`/`ConfigEntryNotReady`, así que los fallos no reintentan y no llevan mensaje | [`__init__.py`](https://github.com/ShaneGooseman/visonic/blob/master/custom_components/visonic/__init__.py) |
-| Media | Los handlers `A3`/`A6` no validan el byte de secuencia; `data[1] == 0` produce `IndexError` dentro del handler | [`protocol/visonic.py`](https://github.com/ShaneGooseman/visonic/blob/master/custom_components/visonic/protocol/visonic.py) `_handle_msgtypeA3`, `_handle_msgtypeA6` |
-| Media | El índice directo en `pmZoneTypeKey` puede lanzar `KeyError` antes de la comprobación de modo | [`protocol/visonic.py`](https://github.com/ShaneGooseman/visonic/blob/master/custom_components/visonic/protocol/visonic.py) `_handle_msgtypeA6` |
 | Media | El despatcher sondea cada 10 ms mientras espera respuesta (hasta 10 s por intercambio) | [`protocol/visonic.py`](https://github.com/ShaneGooseman/visonic/blob/master/custom_components/visonic/protocol/visonic.py) `_despatcher` |
 | Media | El panel de alarma reconstruye todo su diccionario de estado (`merge` + `deepcopy`) en cada evento, con refresco forzado | [`alarm_control_panel.py`](https://github.com/ShaneGooseman/visonic/blob/master/custom_components/visonic/alarm_control_panel.py) `async_update` |
 | Baja | `serialx` no está fijado en `manifest.json`; aún no se ha verificado la versión que trae HA 2026.5.1 | [`manifest.json`](https://github.com/ShaneGooseman/visonic/blob/master/custom_components/visonic/manifest.json) |
 | Media | `VisonicSchema.getConfig()` devuelve `str()` de los marcadores de voluptuous, así que las entradas creadas por zeroconf arrastran claves basura | [`core/schema.py`](https://github.com/ShaneGooseman/visonic/blob/master/custom_components/visonic/core/schema.py) |
-| Media | La entidad de imagen nunca pasa a no disponible cuando el panel desaparece | [`image.py`](https://github.com/ShaneGooseman/visonic/blob/master/custom_components/visonic/image.py) |
 | Baja | `examples/` (1,8 kLOC) se distribuye dentro del directorio de la integración | [`examples/`](https://github.com/ShaneGooseman/visonic/tree/master/custom_components/visonic/examples) |
 | Baja | Argumentos por defecto mutables (`partitions={1,2,3}`, `options=[]`, `d={}`) | varios módulos |
 

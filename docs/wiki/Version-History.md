@@ -61,7 +61,7 @@ golden-frame harness, see [Development and testing](https://github.com/ShaneGoos
 Reference measurement: **×3.35** receive throughput at `WARNING` level and **×2.36** at `DEBUG`.
 
 ### Notes
-- Two defects found by the harness are documented but **not fixed** (message `A3`/`A6` sequence-byte validation and a `KeyError` risk in the zone-type lookup).
+- One defect found by the harness is documented (message `A3`/`A6` sequence-byte validation). The `KeyError` risk in the zone-type lookup mentioned here was later verified not to be reproducible and is removed from the known-issues list.
 - Behaviour-changing work (reconnection, `reset_vars`, entity clean-up, event coalescing) is deliberately deferred until it can be validated against a physical panel or a running `visonic_proxy`.
 
 ## `1.0.1` — 2026-11-28
