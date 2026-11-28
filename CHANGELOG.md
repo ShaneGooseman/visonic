@@ -6,6 +6,30 @@ y el versionado [SemVer](https://semver.org/lang/es/).
 All notable changes to this fork. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)
 and [SemVer](https://semver.org/).
 
+## [Unreleased]
+
+### Español
+
+#### Corregido
+
+- **Causa raíz de la rotura de 1.1.4, identificada.** Con el registro de depuración de una instalación real se comprobó que el panel **no reporta particiones** (`Partitions in use None`), así que el código de particiones que se reescribió en 1.1.4 **nunca se ejecutaba** ahí. El único cambio efectivo era dejar de pasar `update_before_add=True`. El log muestra además que la entidad de alarma se crea **~16 s antes de que el panel envíe ningún dato** (conecta a las 21:20:34 y el DOWNLOAD empieza a las 21:20:40), y `VisonicAlarm.async_update()` es quien fija `_attr_device_info` y `_attr_alarm_state`. Sin `update_before_add`, la entidad se añadía **sin dispositivo y sin estado**.
+
+#### Añadido
+
+- **Entidades por partición, rehecho de forma mínima:** se conserva la estructura de 1.1.3 (entidad principal con `partition=None` y `resetPartition(0)` en el despacho posterior) y `update_before_add=True`; lo único nuevo es el registro de las entidades por partición en `runtime_data.partition_entities` y el salto de las ya creadas, para que un despacho repetido no añada duplicados. **Para un panel sin particiones ese código es inalcanzable**: el comportamiento es idéntico a 1.1.3 por construcción.
+- **`tests/ha/test_alarm_entity_creation.py`** (5 pruebas), incluida la que habría evitado la regresión: que se pase `update_before_add=True`, y que `async_update()` produzca el `device_info` y el estado. Más: panel sin particiones → una sola entidad; una entidad por partición sin duplicados; y la partición 0 excluida.
+
+### English
+
+#### Fixed
+
+- **Root cause of the 1.1.4 breakage, identified.** The debug log of a real installation showed that the panel **does not report partitions** (`Partitions in use None`), so the partition code rewritten in 1.1.4 **never ran** there. The only effective change was dropping `update_before_add=True`. The log also shows the alarm entity is created **~16 s before the panel sends any data** (connects at 21:20:34, the DOWNLOAD starts at 21:20:40), and `VisonicAlarm.async_update()` is what sets `_attr_device_info` and `_attr_alarm_state`. Without `update_before_add` the entity was added **with no device and no state**.
+
+#### Added
+
+- **Per-partition entities, redone minimally:** the 1.1.3 structure is kept (main entity with `partition=None`, `resetPartition(0)` on the later dispatch) together with `update_before_add=True`; the only new part is tracking the per-partition entities in `runtime_data.partition_entities` and skipping the ones already created, so a repeated dispatch does not add duplicates. **For a panel without partitions that code is unreachable**: the behaviour is identical to 1.1.3 by construction.
+- **`tests/ha/test_alarm_entity_creation.py`** (5 tests), including the one that would have prevented the regression: `update_before_add=True` must be passed, and `async_update()` must produce the `device_info` and the state. Plus: a panel without partitions gets one entity; one entity per partition without duplicates; and partition 0 excluded.
+
 ## [1.1.5] - 2026-11-28
 
 **Retira el cambio de 1.1.4.** Esa versión rompió la creación de entidades en una instalación real: el estado de la

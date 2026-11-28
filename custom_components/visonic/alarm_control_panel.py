@@ -57,7 +57,24 @@ async def async_setup_entry(
 
     @callback
     def async_add_alarm(main_one : bool = False) -> None:
-        """Add Visonic Alarm Panel."""
+        """Add Visonic Alarm Panel.
+
+        The branches and the ``update_before_add`` below are load bearing for a panel
+        without partitions, which is the common case:
+
+        * the main entity is created with ``partition=None`` and only switched to the
+          aggregate partition on a later dispatch, when the panel has reported that
+          several partitions are in use;
+        * ``update_before_add=True`` makes ``VisonicAlarm.async_update`` run before the
+          first state write. That method is what sets the entity ``device_info`` and its
+          alarm state, and the entity is created before the panel has sent any data, so
+          without it the entity is added with no device and no state. Removing it in
+          1.1.4 broke a working installation.
+
+        The only addition is the tracking of the per-partition entities, so a repeated
+        dispatch reuses them instead of adding duplicates. For a panel that reports no
+        partitions that code is never reached.
+        """
         entities: list[Entity] = []
         client: VisonicClient = entry.runtime_data.client
 
@@ -70,9 +87,12 @@ async def async_setup_entry(
         elif entry.runtime_data.alarm_entity is not None and p is not None and len(p) > 1:
             _LOGGER.debug(f"[async_setup_entry] updating main alarm control panel entity for partition set {p}")
             entry.runtime_data.alarm_entity.resetPartition(0)
-            for i in p:
-                if i != 0:
-                    entities.append(VisonicAlarm(hass = hass, client = client, partition = i))
+            for i in sorted(p):
+                if i == 0 or i in entry.runtime_data.partition_entities:
+                    continue
+                entity = VisonicAlarm(hass = hass, client = client, partition = i)
+                entry.runtime_data.partition_entities[i] = entity
+                entities.append(entity)
             _LOGGER.debug(f"[async_setup_entry] adding alarm control panel entities for partition set {p}")
 
         if len(entities) > 0:

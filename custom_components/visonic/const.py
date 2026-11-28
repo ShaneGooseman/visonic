@@ -170,5 +170,9 @@ class VisonicConfigData:
     alarm_entity: Any = None      # This is the alarm control entity that is first created.  For multi partiton panels, this is changed to be the overall control entity.
     sensors: list[Any] = field(default_factory=list)
     dispatchers: dict[str, Any] = field(default_factory=dict)
+    # One alarm entity per partition, keyed by partition number. Only used by panels
+    # that report several partitions in use; tracking them keeps a repeated
+    # dispatcher call from adding a second entity with the same unique_id.
+    partition_entities: dict[int, Any] = field(default_factory=dict)
     # Made it a class just in case I want to include more parameters in future
 
