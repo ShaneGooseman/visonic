@@ -46,3 +46,58 @@ jobs:
           python -c "from homeassistant.const import __version__; print('homeassistant', __version__); assert __version__ == '${{ matrix.ha }}', 'unexpected Home Assistant version'"
       - name: Run the Home Assistant level tests
         run: python -m pytest tests/ha -q
+
+  import-smoke:
+    runs-on: ubuntu-latest
+    # pytest-homeassistant-custom-component is published shortly after each Home
+    # Assistant release, so the newest Home Assistant cannot be tested with the full
+    # harness yet. Importing the integration against it still catches the most likely
+    # breakage: an API that was moved or removed (that is how `SerialPortSelector`
+    # was found). 2026.11.3 is the version the maintainer runs.
+    name: Import on HA ${{ matrix.ha }}
+    strategy:
+      fail-fast: false
+      matrix:
+        ha: ["2026.11.3"]
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@v7
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.14"
+      - name: Install Home Assistant and the integration requirement
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install "homeassistant==${{ matrix.ha }}" serialx
+      - name: Confirm the installed version
+        run: python -c "from homeassistant.const import __version__; print(__version__); assert __version__ == '${{ matrix.ha }}'"
+      - name: Import the integration and every platform module
+        # Importing the platforms is what exercises the selectors, the entity
+        # descriptions and the rest of the Home Assistant API surface the integration
+        # depends on at import time.
+        run: |
+          python - <<'PY'
+          import importlib
+          import sys
+
+          from homeassistant.const import __version__
+
+          modules = [
+              "custom_components.visonic",
+              "custom_components.visonic.config_flow",
+              "custom_components.visonic.core.client",
+              "custom_components.visonic.alarm_control_panel",
+              "custom_components.visonic.binary_sensor",
+              "custom_components.visonic.sensor",
+              "custom_components.visonic.select",
+              "custom_components.visonic.siren",
+              "custom_components.visonic.switch",
+              "custom_components.visonic.image",
+              "custom_components.visonic.diagnostics",
+          ]
+          for name in modules:
+              importlib.import_module(name)
+              print(f"  ok  {name}")
+          print(f"homeassistant {__version__}: all modules import")
+          PY
