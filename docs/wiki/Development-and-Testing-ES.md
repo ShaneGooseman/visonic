@@ -35,7 +35,7 @@ python scripts/quality_gate.py               # Ruff + Mypy contra la línea base
 | Verja | Línea base | Notas |
 | --- | --- | --- |
 | `unittest` | **55 tests, todos en verde** | 32 funcionales + 6 de tramas doradas + 4 de dependencias del manifiesto + 7 de resolución de entidades + 6 de guardas del decodificador |
-| `Home Assistant tests` | **7 tests en dos versiones** | matriz `2026.5.1` / `2026.10.4`, más un smoke test de importación en `2026.11.3` |
+| `Home Assistant tests` | **14 tests en dos versiones** | matriz `2026.5.1` / `2026.10.4`, más un smoke test de importación en `2026.11.3` |
 | `ruff` (`E9`, `F`, `B`, `I`) | 263 hallazgos | Repositorio completo; conjunto de reglas fijado en `pyproject.toml`, `examples/` excluido |
 | `mypy` | 367 errores en 13 ficheros | Dominan `protocol/visonic.py` y `core/client.py` |
 | Tier de tolerancia cero | **0 hallazgos** | `E9`, `F63`, `F7`, `F82`, `F821`: errores de sintaxis y nombres indefinidos |
@@ -122,6 +122,7 @@ seguridad:
 | --- | --- |
 | `tests/ha/test_config_flow.py` | formulario inicial, paso Ethernet con la sonda de conexión simulada (éxito y rechazo) y un número de panel duplicado que aborta con `already_configured` |
 | `tests/ha/test_setup_entry.py` | ciclo de vida de la entrada: número de panel ausente o duplicado termina en `SETUP_ERROR` con el motivo en `entry.reason`, más la regla de coincidencia de `findClient` |
+| `tests/ha/test_partition_entities.py` | una entidad de alarma por partición: creación idempotente, independencia del orden, partición descubierta más tarde y liberación de la traza al descargar |
 
 Para ejecutarlas (Linux/macOS):
 
@@ -198,7 +199,6 @@ impacto en estabilidad o funcionalidad.
 
 | Severidad | Problema | Ubicación |
 | --- | --- | --- |
-| Crítica | Las entidades de alarma por partición se crean pero no se registran en `runtime_data`, así que una recarga deja entidades huérfanas y puede colisionar en `unique_id` | [`alarm_control_panel.py`](https://github.com/ShaneGooseman/visonic/blob/master/custom_components/visonic/alarm_control_panel.py) `async_add_alarm` |
 | Alta | `_add_message_to_send_queue` encola con `loop.call_soon_threadsafe` desde el propio bucle de eventos, así que el mensaje no está en la cola cuando el llamante la consulta; por eso `setPanelBaud` informa de éxito antes de enviar el comando | [`protocol/visonic.py`](https://github.com/ShaneGooseman/visonic/blob/master/custom_components/visonic/protocol/visonic.py) `_add_message_to_send_queue`, `setPanelBaud` |
 | Alta | `reset_vars()` asigna variables del secuenciador sin `nonlocal`, así que el estado no se reinicia realmente | [`protocol/visonic.py`](https://github.com/ShaneGooseman/visonic/blob/master/custom_components/visonic/protocol/visonic.py) `reset_vars` |
 | Alta | `cleanup_stale_entities` usa un patrón que ningún `entity_id` real cumple, así que nunca elimina nada | [`__init__.py`](https://github.com/ShaneGooseman/visonic/blob/master/custom_components/visonic/__init__.py) |

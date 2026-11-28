@@ -6,6 +6,36 @@ y el versionado [SemVer](https://semver.org/lang/es/).
 All notable changes to this fork. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)
 and [SemVer](https://semver.org/).
 
+## [Unreleased]
+
+### Español
+
+#### Corregido
+
+- **Entidades de alarma por partición:** se registran en `runtime_data.partition_entities` y su creación es idempotente e independiente del orden. Antes, una petición de particiones que llegaba antes de existir la entidad principal era un no-op silencioso (las particiones se perdían) y un segundo disparo habría creado entidades nuevas con el mismo `unique_id`. Ahora las particiones se evalúan cada vez que se crea o actualiza la principal, un disparo repetido reutiliza las entidades registradas y al descargar la integración la traza se limpia. Se deja de pasar `update_before_add` (en desuso) al dar de alta entidades.
+
+#### Añadido
+
+- **`tests/ha/test_partition_entities.py`** (7 pruebas): entidad principal más una por partición, petición de particiones antes de existir la principal, disparos repetidos sin duplicados, partición descubierta más tarde, exclusión de la partición 0, panel sin particiones y limpieza de la traza al descargar. Ejercitan el callback del dispatcher con un `async_add_entities` falso, así que las aserciones son sobre la contabilidad del módulo y no sobre el andamiaje de Home Assistant.
+
+#### Corrección de documentación
+
+- La nota anterior describía este problema como «entidades huérfanas y colisión de `unique_id` al recargar». **No era reproducible**: `async_unload_platforms` elimina las entidades y el registro las reutiliza por `unique_id`. El defecto real era más pequeño y es el que se corrige aquí.
+
+### English
+
+#### Fixed
+
+- **Per-partition alarm entities:** they are tracked in `runtime_data.partition_entities` and their creation is idempotent and order independent. Previously a partition request that arrived before the main entity existed was a silent no-op (the partitions were lost) and a second dispatch would have created new entities with the same `unique_id`. Partitions are now evaluated whenever the main entity is created or updated, a repeated dispatch reuses the tracked entities, and unloading the integration clears the tracking. `update_before_add` (deprecated) is no longer passed when adding entities.
+
+#### Added
+
+- **`tests/ha/test_partition_entities.py`** (7 tests): main entity plus one per partition, partition request before the main entity exists, repeated dispatches without duplicates, a partition discovered later, partition 0 excluded, a panel without partitions and the tracking being cleared on unload. They drive the dispatcher callback with a fake `async_add_entities`, so the assertions are about this module's bookkeeping rather than Home Assistant's platform machinery.
+
+#### Documentation correction
+
+- The earlier note described this as "orphan entities and a `unique_id` collision on reload". It was **not reproducible**: `async_unload_platforms` removes the entities and the registry reuses them by `unique_id`. The real defect was smaller and is the one fixed here.
+
 ## [1.1.3] - 2026-11-28
 
 Corrección de defectos de funcionalidad **sin tocar la temporización** de las comunicaciones con el panel o el proxy,

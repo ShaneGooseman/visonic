@@ -35,7 +35,7 @@ python scripts/quality_gate.py               # Ruff + Mypy against the recorded 
 | Gate | Baseline | Notes |
 | --- | --- | --- |
 | `unittest` | **55 tests, all passing** | 32 functional + 6 golden-frame + 4 manifest dependency + 7 entity resolution + 6 decoder guards |
-| `Home Assistant tests` | **7 tests on two versions** | matrix `2026.5.1` / `2026.10.4`, plus an import smoke test on `2026.11.3` |
+| `Home Assistant tests` | **14 tests on two versions** | matrix `2026.5.1` / `2026.10.4`, plus an import smoke test on `2026.11.3` |
 | `ruff` (`E9`, `F`, `B`, `I`) | 263 findings | Whole repository; rule set pinned in `pyproject.toml`, `examples/` excluded |
 | `mypy` | 367 errors in 13 files | `protocol/visonic.py` and `core/client.py` dominate |
 | Zero-tolerance tier | **0 findings** | `E9`, `F63`, `F7`, `F82`, `F821`: syntax errors and undefined names |
@@ -121,6 +121,7 @@ the change is behaviour preserving.
 | --- | --- |
 | `tests/ha/test_config_flow.py` | first form, ethernet step with the connection probe stubbed (success and refusal) and a duplicate panel number aborting with `already_configured` |
 | `tests/ha/test_setup_entry.py` | config entry lifecycle: a missing or duplicate panel number ends in `SETUP_ERROR` with the message in `entry.reason`, plus the `findClient` matching rule |
+| `tests/ha/test_partition_entities.py` | one alarm entity per partition: idempotent creation, order independence, a partition discovered later and the tracking being released on unload |
 
 To run them (Linux/macOS):
 
@@ -197,7 +198,6 @@ impact on stability or functionality.
 
 | Severity | Issue | Location |
 | --- | --- | --- |
-| Critical | Partition alarm entities are created but not tracked in `runtime_data`, so a reload leaves orphan entities and can collide on `unique_id` | [`alarm_control_panel.py`](https://github.com/ShaneGooseman/visonic/blob/master/custom_components/visonic/alarm_control_panel.py) `async_add_alarm` |
 | High | `_add_message_to_send_queue` enqueues with `loop.call_soon_threadsafe` from the event loop itself, so the message is not in the queue when the caller checks it; `setPanelBaud` therefore reports success before the command was sent | [`protocol/visonic.py`](https://github.com/ShaneGooseman/visonic/blob/master/custom_components/visonic/protocol/visonic.py) `_add_message_to_send_queue`, `setPanelBaud` |
 | High | `reset_vars()` assigns to sequencer variables without `nonlocal`, so the sequencer state is not actually reset | [`protocol/visonic.py`](https://github.com/ShaneGooseman/visonic/blob/master/custom_components/visonic/protocol/visonic.py) `reset_vars` |
 | High | `cleanup_stale_entities` matches a pattern that real entity IDs never satisfy, so it never removes anything | [`__init__.py`](https://github.com/ShaneGooseman/visonic/blob/master/custom_components/visonic/__init__.py) |
