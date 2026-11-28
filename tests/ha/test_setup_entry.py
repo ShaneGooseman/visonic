@@ -50,7 +50,7 @@ def _no_translation_lookup(monkeypatch):
 async def test_missing_panel_number_raises_config_entry_error(hass):
     """A configuration without a panel number can never work: no retry.
 
-    ``ConfigEntry.async_setup`` catches ``ConfigEntryError``, records the reason and
+    ``ConfigEntry.async_setup`` catches ``ConfigEntryError``, records the reason in ``entry.reason`` and
     puts the entry in ``SETUP_ERROR`` instead of retrying, so the assertion is on the
     resulting state and reason (a ``pytest.raises`` would never fire).
     """
@@ -62,7 +62,7 @@ async def test_missing_panel_number_raises_config_entry_error(hass):
     await hass.config_entries.async_setup(entry.entry_id)
 
     assert entry.state is ConfigEntryState.SETUP_ERROR
-    assert "panel number" in str(getattr(entry, "error_reason", "")).lower()
+    assert "panel number" in str(entry.reason).lower()
 
 
 async def test_duplicate_panel_number_raises_config_entry_error(hass):
@@ -81,7 +81,7 @@ async def test_duplicate_panel_number_raises_config_entry_error(hass):
     await hass.config_entries.async_setup(second.entry_id)
 
     assert second.state is ConfigEntryState.SETUP_ERROR
-    assert "already used" in str(getattr(second, "error_reason", ""))
+    assert "already used" in str(second.reason)
 
 
 async def test_find_client_only_matches_the_same_panel_number(hass):
