@@ -195,7 +195,7 @@ El arnés cubre la capa de protocolo y `tests/ha` cubre el andamiaje de Home Ass
 
 **`update_before_add` es crítico para la entidad de alarma.** Se crea antes de que el panel envíe ningún dato, y `VisonicAlarm.async_update` es quien fija su `device_info` y su estado; sin esa marca la entidad aparece sin dispositivo y sin estado. `tests/ha/test_alarm_entity_creation.py` lo fija.
 
-## Problemas conocidos (sin corregir en `1.1.5`)
+## Problemas conocidos (sin corregir en `1.1.6`)
 
 Se detectaron al auditar el camino de recepción y quedan documentados aquí para no perderlos. La severidad refleja el
 impacto en estabilidad o funcionalidad.

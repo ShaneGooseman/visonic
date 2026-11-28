@@ -6,7 +6,11 @@ y el versionado [SemVer](https://semver.org/lang/es/).
 All notable changes to this fork. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)
 and [SemVer](https://semver.org/).
 
-## [Unreleased]
+## [1.1.6] - 2026-11-28
+
+Soporte de particiones rehecho sobre la base que funciona (1.1.3) y con la prueba de regresión que faltaba.
+**Para un panel sin particiones el comportamiento es idéntico al de 1.1.5 por construcción:** el código nuevo solo se
+ejecuta si el panel reporta más de una partición en uso.
 
 ### Español
 

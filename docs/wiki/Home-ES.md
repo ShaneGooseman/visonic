@@ -2,7 +2,7 @@
 
 # Panel de Alarma Visonic para Home Assistant
 
-**Versión actual:** [`1.1.5`](https://github.com/ShaneGooseman/visonic/releases/tag/v1.1.5) — [notas de la release](https://github.com/ShaneGooseman/visonic/wiki/Version-History-ES) · [Historial de cambios](https://github.com/ShaneGooseman/visonic/blob/master/CHANGELOG.md)
+**Versión actual:** [`1.1.6`](https://github.com/ShaneGooseman/visonic/releases/tag/v1.1.6) — [notas de la release](https://github.com/ShaneGooseman/visonic/wiki/Version-History-ES) · [Historial de cambios](https://github.com/ShaneGooseman/visonic/blob/master/CHANGELOG.md)
 
 **Integración personalizada local** para Home Assistant (bifurcada de [davesmeghead/visonic](https://github.com/davesmeghead/visonic) y mantenida en [ShaneGooseman/visonic](https://github.com/ShaneGooseman/visonic)).
 
@@ -37,6 +37,7 @@ Este fork se versiona de forma independiente del proyecto original. La versión 
 
 | Versión | Fecha | Novedades |
 |---|---|---|
+| [`1.1.6`](https://github.com/ShaneGooseman/visonic/releases/tag/v1.1.6) | 2026-11-28 | Soporte de particiones rehecho sobre el código que funciona, con la prueba de regresión que faltaba (`update_before_add` y el orden de creación quedan fijados). Comportamiento idéntico a 1.1.5 para un panel sin particiones. |
 | [`1.1.5`](https://github.com/ShaneGooseman/visonic/releases/tag/v1.1.5) | 2026-11-28 | **Retira la 1.1.4.** Restaura el código de creación de entidades de 1.1.3 y conserva solo la corrección de la cola de envío (un sondeo del puente que se perdía y `setPanelBaud` informando de éxito antes de tiempo). |
 | [`1.1.4`](https://github.com/ShaneGooseman/visonic/releases/tag/v1.1.4) | 2026-11-28 | Entidades de alarma por partición: registradas, creadas de forma idempotente e independiente del orden de los dispatchers, así que un panel con varias particiones ya no las pierde. Sin cambios de temporización. |
 | [`1.1.3`](https://github.com/ShaneGooseman/visonic/releases/tag/v1.1.3) | 2026-11-28 | Correcciones de funcionalidad sin cambiar la temporización: el servicio de zonas y los eventos de comando publican `entity_id` reales, el ciclo de vida de la entrada informa de los problemas permanentes con un motivo explícito, los fotogramas `A3`/`A6` con secuencia inválida se rechazan en vez de perder el paquete, la entidad de imagen pasa a no disponible con el panel y `aioesphomeapi` pasa a ser opcional. Añade la primera capa de pruebas de Home Assistant. |

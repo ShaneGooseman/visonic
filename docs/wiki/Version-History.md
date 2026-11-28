@@ -7,6 +7,22 @@ This fork is versioned independently from the upstream project. The version that
 - Canonical change history: [`CHANGELOG.md`](https://github.com/ShaneGooseman/visonic/blob/master/CHANGELOG.md)
 - All releases: [Releases](https://github.com/ShaneGooseman/visonic/releases)
 
+## `1.1.6` — 2026-11-28
+
+Release: [`v1.1.6`](https://github.com/ShaneGooseman/visonic/releases/tag/v1.1.6)
+
+Partition support redone on top of the code that works (`1.1.3`), with the regression test that was missing. **For a
+panel without partitions the behaviour is identical to `1.1.5` by construction:** the new code only runs when the panel
+reports more than one partition in use.
+
+### Fixed
+- **Root cause of the `1.1.4` breakage, identified:** the debug log of a real installation showed `Partitions in use None`, so the partition code rewritten in `1.1.4` never ran there. The only effective change was dropping `update_before_add=True`, and the log also shows the alarm entity is created **~16 s before the panel sends any data**; `VisonicAlarm.async_update()` is what sets its `device_info` and its state, so without the flag the entity was added with no device and no state.
+
+### Added
+- **Per-partition entities, redone minimally:** the `1.1.3` structure is kept (main entity with `partition=None`, `resetPartition(0)` on the later dispatch) together with `update_before_add=True`. The only new part is tracking the per-partition entities in `runtime_data.partition_entities` and skipping the ones already created, so a repeated dispatch does not add duplicates.
+- **`tests/ha/test_alarm_entity_creation.py`** (5 tests), including the one that would have prevented the regression: `update_before_add=True` must be passed and `async_update()` must produce the `device_info` and the state.
+- **Home Assistant layer: 12 tests** on `2026.5.1` and `2026.10.4`, plus the import smoke test on `2026.11.3`.
+
 ## `1.1.5` — 2026-11-28
 
 Release: [`v1.1.5`](https://github.com/ShaneGooseman/visonic/releases/tag/v1.1.5)

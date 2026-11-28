@@ -194,7 +194,7 @@ The golden harness covers the protocol layer, and `tests/ha` covers the Home Ass
 
 **`update_before_add` is load bearing for the alarm entity.** It is created before the panel sends any data, and `VisonicAlarm.async_update` is what sets its `device_info` and its state; dropping the flag makes the entity appear with no device and no state. `tests/ha/test_alarm_entity_creation.py` pins it.
 
-## Known issues (not fixed as of `1.1.5`)
+## Known issues (not fixed as of `1.1.6`)
 
 These were found while auditing the receive path and are documented here so they are not lost. Severities reflect
 impact on stability or functionality.

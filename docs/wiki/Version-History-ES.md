@@ -7,6 +7,22 @@ Este fork se versiona de forma independiente del proyecto original. La versión 
 - Historial canónico de cambios: [`CHANGELOG.md`](https://github.com/ShaneGooseman/visonic/blob/master/CHANGELOG.md)
 - Todas las releases: [Releases](https://github.com/ShaneGooseman/visonic/releases)
 
+## `1.1.6` — 2026-11-28
+
+Release: [`v1.1.6`](https://github.com/ShaneGooseman/visonic/releases/tag/v1.1.6)
+
+Soporte de particiones rehecho sobre el código que funciona (`1.1.3`), con la prueba de regresión que faltaba. **Para
+un panel sin particiones el comportamiento es idéntico al de `1.1.5` por construcción:** el código nuevo solo se ejecuta
+cuando el panel reporta más de una partición en uso.
+
+### Corregido
+- **Causa raíz de la rotura de `1.1.4`, identificada:** el registro de depuración de una instalación real mostró `Partitions in use None`, así que el código de particiones reescrito en `1.1.4` nunca se ejecutaba ahí. El único cambio efectivo era dejar de pasar `update_before_add=True`, y el log muestra además que la entidad de alarma se crea **~16 s antes de que el panel envíe ningún dato**; `VisonicAlarm.async_update()` es quien fija su `device_info` y su estado, así que sin esa marca la entidad se añadía sin dispositivo y sin estado.
+
+### Añadido
+- **Entidades por partición, rehecho de forma mínima:** se conserva la estructura de `1.1.3` (entidad principal con `partition=None`, `resetPartition(0)` en el despacho posterior) junto con `update_before_add=True`. Lo único nuevo es el registro de las entidades por partición en `runtime_data.partition_entities` y el salto de las ya creadas, para que un despacho repetido no añada duplicados.
+- **`tests/ha/test_alarm_entity_creation.py`** (5 pruebas), incluida la que habría evitado la regresión: que se pase `update_before_add=True` y que `async_update()` produzca el `device_info` y el estado.
+- **Capa de Home Assistant: 12 pruebas** en `2026.5.1` y `2026.10.4`, más el smoke test de importación en `2026.11.3`.
+
 ## `1.1.5` — 2026-11-28
 
 Release: [`v1.1.5`](https://github.com/ShaneGooseman/visonic/releases/tag/v1.1.5)
