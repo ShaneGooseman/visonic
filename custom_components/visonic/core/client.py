@@ -2156,6 +2156,7 @@ class VisonicClient:
         self.panel_entity_name.clear()
         # Reset the run time data parameters, keep client (and the dispatchers are all kept but set to None above)
         entry.runtime_data.alarm_entity = None
+        entry.runtime_data.partition_entities.clear()
         entry.runtime_data.sensors = list()
 
 
