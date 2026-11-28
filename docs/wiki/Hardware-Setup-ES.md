@@ -10,7 +10,7 @@ Puedes conectar tu panel de alarma Visonic mediante **RS-232**, **USB** o **Ethe
 - [Wemos D1 R2 y ESPHome (con disparo de sirena)](https://github.com/ShaneGooseman/visonic/wiki/Using-Wemos-and-ESPHome-ES)
 - [M5Stack ESP32 Ethernet con PoE (`M5Unit-PoESP32`) y ESPHome](https://github.com/ShaneGooseman/visonic/wiki/Using-M5Stack-ESP32-Ethernet-Unit-with-POE-M5Unit-PoESP32-ES)
 
-> **Plantillas ESPHome:** Las plantillas YAML actualizadas para ESP32, M5Stack PoESP32 y Wemos D1 R2 se mantienen directamente en [`custom_components/visonic/examples/esphome/`](https://github.com/ShaneGooseman/visonic/tree/master/custom_components/visonic/examples/esphome).
+> **Plantillas ESPHome:** Las plantillas YAML actualizadas para ESP32, M5Stack PoESP32 y Wemos D1 R2 se mantienen directamente en [`examples/esphome/`](https://github.com/ShaneGooseman/visonic/tree/master/examples/esphome).
 
 ## Conector interno del panel
 Los paneles PowerMax y PowerMaster disponen de un conector interno de 10 pines etiquetado como Control, PC/IP o RS232 que trabaja con niveles lógicos TTL.
@@ -50,7 +50,7 @@ stty -F /dev/ttyUSB0 9600 cs8 -parenb -cstopb
    10628:raw:600:/dev/serial/by-id/usb-FTDI_FT232R_USB_UART_A700eRHw-if00-port0:9600 8DATABITS NONE 1STOPBIT
    ```
 2. **Puente dedicado Serie-a-Ethernet / Wi-Fi:** por ejemplo USR-TCP232-T2/E2, USR-WIFI232-D2, iTach IP2SL o NodeMCU con `esp-link` (configurado como servidor TCP transparente en un puerto > 1024).
-3. **Puente serie con ESPHome:** Flashea un ESP32, M5Stack PoESP32 o Wemos D1 R2 con las plantillas de `custom_components/visonic/examples/esphome/`.
+3. **Puente serie con ESPHome:** Flashea un ESP32, M5Stack PoESP32 o Wemos D1 R2 con las plantillas de `examples/esphome/`.
 
 ## Cableado y niveles lógicos TTL
 Conecta **4 cables** (o 3 si usas alimentación externa/PoE, manteniendo **GND** común):

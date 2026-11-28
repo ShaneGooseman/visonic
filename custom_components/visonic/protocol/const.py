@@ -606,7 +606,7 @@ class AlPanelInterface(ABC):
     #    "1234" a 4 digit code for any panel mode to use that code
     #    anything else to use code "0000" (this may work depending on the panel type for arming, but not for disarming)
     @abstractmethod
-    def requestPanelCommand(self, state : AlPanelCommand, code : str = "", partitions : set = {1,2,3}) -> AlCommandStatus:
+    def requestPanelCommand(self, state : AlPanelCommand, code : str = "", partitions : set | None = None) -> AlCommandStatus:
         """ Send a request to the panel to Arm/Disarm """
         return AlCommandStatus.FAIL_ABSTRACT_CLASS_NOT_IMPLEMENTED
 

@@ -19,7 +19,7 @@ This guide explains how to flash **ESPHome** onto an **M5Stack ESP32 Ethernet Un
 
 ## ESPHome Configuration Template
 Use the maintained YAML template included in this repository:
-- [`custom_components/visonic/examples/esphome/visonic_esphome_poesp32_serial_bridge.yaml`](https://github.com/ShaneGooseman/visonic/blob/master/custom_components/visonic/examples/esphome/visonic_esphome_poesp32_serial_bridge.yaml)
+- [`examples/esphome/visonic_esphome_poesp32_serial_bridge.yaml`](https://github.com/ShaneGooseman/visonic/blob/master/examples/esphome/visonic_esphome_poesp32_serial_bridge.yaml)
 
 Configure `secrets.yaml` with `network_port` (e.g., `10077`), `panel_baud_rate` (`9600` or `38400`), and `device_password`.
 

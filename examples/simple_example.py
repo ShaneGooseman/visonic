@@ -2,7 +2,9 @@
 # set the parent directory on the import path
 import os,sys,inspect,traceback
 currentdir = os.path.dirname(os.path.abspath(inspect.getfile(inspect.currentframe())))
-parentdir = os.path.dirname(currentdir)
+# The integration lives in custom_components/visonic; the standalone tools now sit
+# at the root of the repository, so the import path is spelled out.
+parentdir = os.path.join(os.path.dirname(currentdir), "custom_components", "visonic")
 sys.path.insert(1000000,parentdir) 
 
 import asyncio
@@ -15,7 +17,7 @@ from collections import defaultdict
 import socket
 from enum import Enum
 
-from protocol.const import AlIntEnum, AlTransport, PanelConfig, AlConfiguration, AlPanelMode, AlPanelCommand, AlPanelStatus, AlTroubleType, AlAlarmType, AlSensorCondition, AlCommandStatus, AlX10Command, AlCondition, AlSensorDevice, AlLogPanelEvent, AlSensorType, AlSwitchDevice
+from protocol.const import AlIntEnum, PanelConfig, AlConfiguration, AlPanelMode, AlPanelCommand, AlPanelStatus, AlTroubleType, AlAlarmType, AlSensorCondition, AlCommandStatus, AlX10Command, AlCondition, AlSensorDevice, AlLogPanelEvent, AlSensorType, AlSwitchDevice
 from protocol.visonic import VisonicProtocol
 
 parser = argparse.ArgumentParser(description="Connect to Visonic Alarm Panel")
@@ -140,7 +142,9 @@ def ConfigureLogger(mode, console = None):
 
 
 
-class MyTransport(AlTransport):
+# AlTransport no longer exists in the protocol; a transport only needs write() and
+# close(), so a plain class is enough.
+class MyTransport:
  
     def __init__(self, t):
         self.transport = t

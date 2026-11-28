@@ -10,7 +10,7 @@ You can connect to your Visonic Alarm Panel using **RS-232**, **USB**, or **Ethe
 - [Wemos D1 R2 and ESPHome (including Siren Triggering)](https://github.com/ShaneGooseman/visonic/wiki/Using-Wemos-and-ESPHome)
 - [M5Stack ESP32 Ethernet Unit with PoE (`M5Unit-PoESP32`) and ESPHome](https://github.com/ShaneGooseman/visonic/wiki/Using-M5Stack-ESP32-Ethernet-Unit-with-POE-M5Unit-PoESP32)
 
-> **ESPHome Templates:** Ready-to-use ESPHome YAML templates for ESP32, M5Stack PoESP32, and Wemos D1 R2 are maintained directly in [`custom_components/visonic/examples/esphome/`](https://github.com/ShaneGooseman/visonic/tree/master/custom_components/visonic/examples/esphome).
+> **ESPHome Templates:** Ready-to-use ESPHome YAML templates for ESP32, M5Stack PoESP32, and Wemos D1 R2 are maintained directly in [`examples/esphome/`](https://github.com/ShaneGooseman/visonic/tree/master/examples/esphome).
 
 ## Internal Panel Connector
 PowerMax/PowerMaster alarm panels provide an internal 10-pin connector labelled Control, PC/IP, or RS232, which uses TTL logic levels.
@@ -50,7 +50,7 @@ stty -F /dev/ttyUSB0 9600 cs8 -parenb -cstopb
    10628:raw:600:/dev/serial/by-id/usb-FTDI_FT232R_USB_UART_A700eRHw-if00-port0:9600 8DATABITS NONE 1STOPBIT
    ```
 2. **Dedicated Serial-to-Ethernet / Wi-Fi bridge:** e.g., USR-TCP232-T2/E2, USR-WIFI232-D2, iTach IP2SL, or NodeMCU with `esp-link` (configured as a transparent TCP server on a port > 1024).
-3. **ESPHome Serial Bridge:** Flash an ESP32, M5Stack PoESP32, or Wemos D1 R2 using the YAML templates in `custom_components/visonic/examples/esphome/`.
+3. **ESPHome Serial Bridge:** Flash an ESP32, M5Stack PoESP32, or Wemos D1 R2 using the YAML templates in `examples/esphome/`.
 
 ## Wiring & TTL Logic Levels
 Connect **4 wires** (or 3 wires if powered externally/PoE, keeping **GND** shared):

@@ -36,8 +36,8 @@ python scripts/quality_gate.py               # Ruff + Mypy against the recorded 
 | --- | --- | --- |
 | `unittest` | **55 tests, all passing** | 32 functional + 6 golden-frame + 4 manifest dependency + 7 entity resolution + 6 decoder guards |
 | `Home Assistant tests` | **12 tests on two versions** | matrix `2026.5.1` / `2026.10.4`, plus an import smoke test on `2026.11.3` |
-| `ruff` (`E9`, `F`, `B`, `I`) | 263 findings | Whole repository; rule set pinned in `pyproject.toml`, `examples/` excluded |
-| `mypy` | 367 errors in 13 files | `protocol/visonic.py` and `core/client.py` dominate |
+| `ruff` (`E9`, `F`, `B`, `I`) | 257 findings | Whole repository; rule set pinned in `pyproject.toml`, `examples/` excluded |
+| `mypy` | 366 errors in 13 files | `protocol/visonic.py` and `core/client.py` dominate |
 | Zero-tolerance tier | **0 findings** | `E9`, `F63`, `F7`, `F82`, `F821`: syntax errors and undefined names |
 | CI | `Quality gates` and `Run Tests` workflows | `hassfest` and HACS validation also run on every push |
 
@@ -198,6 +198,8 @@ The golden harness covers the protocol layer, and `tests/ha` covers the Home Ass
 
 ## Known issues (not fixed as of `1.1.6`)
 
+**Dependency policy (`serialx`):** it is deliberately **not** pinned. Home Assistant installs custom integration requirements with its own `package_constraints.txt` applied, and it pins `serialx` per release (HA 2026.5.1 ships `1.7.1`; newer builds ship newer versions). An exact pin in `manifest.json` outside that range makes the requirement install fail - it breaks the integration instead of protecting it. The protocol layer does not use it; it is only needed by the serial transport, and the import smoke test runs against both `2026.5.1` and `2026.11.3`.
+
 `VisonicSchema.getConfig()` was listed here as producing junk keys for the entries created by discovery. **It was verified not to be the case**: `str()` of a voluptuous marker returns the setting name (`str(vol.Optional("host")) == "host"`), so the 35 keys it returns are the real configuration keys. The misleading comment in the code has been corrected instead.
 
 These were found while auditing the receive path and are documented here so they are not lost. Severities reflect
@@ -208,9 +210,6 @@ impact on stability or functionality.
 | High | `reset_vars()` assigns to sequencer variables without `nonlocal`, so the sequencer state is not actually reset | [`protocol/visonic.py`](https://github.com/ShaneGooseman/visonic/blob/master/custom_components/visonic/protocol/visonic.py) `reset_vars` |
 | Medium | The dispatcher polls every 10 ms while waiting for a response (up to 10 s per exchange) | [`protocol/visonic.py`](https://github.com/ShaneGooseman/visonic/blob/master/custom_components/visonic/protocol/visonic.py) `_despatcher` |
 | Medium | The alarm panel rebuilds its whole status dictionary (`merge` + `deepcopy`) on every event, with forced state refresh | [`alarm_control_panel.py`](https://github.com/ShaneGooseman/visonic/blob/master/custom_components/visonic/alarm_control_panel.py) `async_update` |
-| Low | `serialx` is not pinned in `manifest.json`; the version shipped with HA 2026.5.1 has not been verified for pinning yet | [`manifest.json`](https://github.com/ShaneGooseman/visonic/blob/master/custom_components/visonic/manifest.json) |
-| Low | `examples/` (1.8 kLOC) ships inside the integration directory | [`examples/`](https://github.com/ShaneGooseman/visonic/tree/master/custom_components/visonic/examples) |
-| Low | Mutable default arguments (`partitions={1,2,3}`, `d={}`) | several modules |
 
 Anything that changes **when** or **what** is sent to the panel must be validated against a physical panel or a
 running [`visonic_proxy`](https://github.com/ShaneGooseman/visonic_proxy) before release. The golden snapshots prove

@@ -1448,7 +1448,9 @@ class AlPanelInterfaceHelper(AlPanelInterface):
     def onPanelChange(self, fn : Callable):             # onPanelChange ( datadictionary : dict )
         self.onPanelChangeHandler = fn
 
-    def sendPanelUpdate(self, ev : AlCondition, d : dict = {} ):
+    def sendPanelUpdate(self, ev : AlCondition, d : dict | None = None ):
+        if d is None:
+            d = {}
         if self.onPanelChangeHandler is not None:
             self.onPanelChangeHandler(ev, d)
 

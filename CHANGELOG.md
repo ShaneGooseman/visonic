@@ -10,17 +10,37 @@ and [SemVer](https://semver.org/).
 
 ### Español
 
+#### Corregido
+
+- **Argumentos por defecto mutables, eliminados los cinco que quedaban** (`B006`/`B008`): `sendCommand(partitions)`, `requestPanelCommand(partitions)` en la clase abstracta y en la implementación, `sendPanelUpdate(d)` y el constructor de la clase de trama (`chunky(data)`). En los cinco casos el cuerpo **ya trataba `None`** como "todas las particiones" o "sin datos", así que el cambio no altera el comportamiento: los snapshots dorados del protocolo y del secuenciador siguen idénticos.
+- **Una expresión de `sendCommand` que llamaba dos veces a `list(partitions)`** y no era segura frente a `None`; ahora calcula la lista una vez y se comporta igual (mypy: `arg-type` 13 → 12 en `alarm_control_panel.py`).
+
 #### Retirado
 
 - **`cleanup_stale_entities` (código muerto con forma peligrosa).** Se ejecutaba al **principio** de `async_setup_entry` y borraba **toda** entidad cuyo `entity_id` casara con `visonic_[zsx]\d\d`, sin comparar contra las entidades que la integración realmente ofrece. El patrón no casa con ningún `entity_id` que genere el código actual (`visonic_z01_zone`, `visonic_z01_tamper`, `visonic_x01_switch`, …), así que era inerte; pero ampliarlo —el "arreglo obvio"— habría borrado **todas las entidades de zona en cada arranque**, antes de que el panel enviara datos, perdiendo las personalizaciones del registro: `entity_id` renombrados, áreas y estado habilitado/deshabilitado.
   
   La limpieza segura ya existe y no se toca: `core.registry.rationalise_panel_devices`, que el cliente invoca en `STARTUP_SUCCESS` **con las listas vivas** de sensores e interruptores y solo elimina lo que el panel ya no reporta.
 
+#### Cambiado
+
+- **`examples/` sale del directorio de la integración.** Los prototipos de línea de comandos, la plantilla Jinja2 y las plantillas ESPHome se mueven a `examples/` en la raíz del repositorio: así dejan de distribuirse con la integración en HACS (son 1,8 kLOC que nadie necesita en su instalación) y el componente queda solo con lo que Home Assistant carga. Actualizadas las ~24 referencias de la documentación (EN/ES) y las reglas por ruta de `pyproject.toml`.
+- **Tres de los cuatro ejemplos estaban rotos desde antes y vuelven a funcionar:** `simple_example.py` y `complete_example.py` heredaban de `AlTransport`, una clase que ya no existe (solo necesitan `write()`/`close()`); `MessageDecoder.py` construía el protocolo fuera de una corrutina y fallaba con `no running event loop`, porque `helper.py:1206` toma el bucle con `get_running_loop()`. Verificado ejecutándolos: el decodificador procesa su trama de ejemplo (exit 0) y los otros dos llegan a su lógica.
+
 #### Añadido
 
 - **`tests/ha/test_no_registry_cleanup.py`** (2 pruebas): registra entidades con los IDs del patrón antiguo y con los actuales, ejecuta el alta y comprueba que **ninguna se elimina**. Impide que vuelva un borrado incondicional por nombre.
 
+#### Notas
+
+- **`serialx` se queda sin fijar, y es deliberado:** Home Assistant instala los requisitos de las integraciones personalizadas aplicando su `package_constraints.txt`, que fija `serialx` por versión (HA 2026.5.1 trae 1.7.1; versiones nuevas traen otras). Un pin exacto fuera de ese rango haría fallar la instalación del requisito. Queda documentado en la wiki.
+- La tabla de problemas conocidos baja a **3 entradas**: `reset_vars()` sin `nonlocal`, el sondeo a 10 ms del despatcher y la reconstrucción del estado por evento. Las tres son de temporización o rendimiento.
+
 ### English
+
+#### Fixed
+
+- **Mutable default arguments, all five remaining ones removed** (`B006`/`B008`): `sendCommand(partitions)`, `requestPanelCommand(partitions)` in both the abstract class and the implementation, `sendPanelUpdate(d)` and the frame class constructor (`chunky(data)`). In all five the body **already treated `None`** as "all partitions" or "no data", so behaviour is unchanged: the protocol and sequencer golden snapshots are identical.
+- **A `sendCommand` expression that called `list(partitions)` twice** and was not `None` safe; it now builds the list once with the same result (mypy: `arg-type` 13 → 12 in `alarm_control_panel.py`).
 
 #### Removed
 
@@ -28,9 +48,19 @@ and [SemVer](https://semver.org/).
   
   The safe clean-up already exists and is untouched: `core.registry.rationalise_panel_devices`, called by the client on `STARTUP_SUCCESS` **with the live lists** of sensors and switches, removing only what the panel no longer reports.
 
+#### Changed
+
+- **`examples/` moves out of the integration directory.** The command line prototypes, the Jinja2 template and the ESPHome templates move to `examples/` at the root of the repository: they are no longer shipped with the integration through HACS (1.8 kLOC nobody needs on their system) and the component only contains what Home Assistant loads. The ~24 documentation references (EN/ES) and the `pyproject.toml` per-path rules were updated.
+- **Three of the four examples had been broken for a while and work again:** `simple_example.py` and `complete_example.py` inherited from `AlTransport`, a class that no longer exists (they only need `write()`/`close()`); `MessageDecoder.py` built the protocol outside a coroutine and failed with `no running event loop`, because `helper.py:1206` takes the loop from `get_running_loop()`. Verified by running them: the decoder processes its sample frame (exit 0) and the other two reach their own logic.
+
 #### Added
 
 - **`tests/ha/test_no_registry_cleanup.py`** (2 tests): registers entities with both the legacy-pattern ids and the current ones, runs the set-up and asserts **none is removed**. It stops an unconditional name-pattern clean-up from coming back.
+
+#### Notes
+
+- **`serialx` is left unpinned, deliberately:** Home Assistant installs custom integration requirements with its `package_constraints.txt` applied, which pins `serialx` per release (HA 2026.5.1 ships 1.7.1; newer builds ship newer ones). An exact pin outside that range would make the requirement install fail. This is documented in the wiki.
+- The known-issues table is down to **3 entries**: `reset_vars()` without `nonlocal`, the 10 ms dispatcher polling and the status dictionary rebuild per event. All three are timing or performance related.
 
 ## [1.1.6] - 2026-11-28
 

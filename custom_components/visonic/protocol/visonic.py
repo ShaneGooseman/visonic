@@ -930,7 +930,7 @@ class chunky:
     length   : int
     data     : bytearray
 
-    def __init__(self, type = 0, subtype = 0, sequence = 0, datasize = 0, index = 0, length = 0, data = bytearray()):
+    def __init__(self, type = 0, subtype = 0, sequence = 0, datasize = 0, index = 0, length = 0, data = None):
         self.type = type
         self.subtype = subtype
         self.sequence = sequence
@@ -6140,7 +6140,7 @@ class VisonicProtocol(PacketHandling):
     # requestPanelCommand
     #       state is PanelCommand
     #       optional pin, if not provided then try to use the EPROM downloaded pin if in powerlink
-    def requestPanelCommand(self, state : AlPanelCommand, code : str = "", partitions : set = {1,2,3} ) -> AlCommandStatus:
+    def requestPanelCommand(self, state : AlPanelCommand, code : str = "", partitions : set | None = None ) -> AlCommandStatus:
         """ Send a request to the panel to Arm/Disarm """
 
         if not self.pmDownloadMode:

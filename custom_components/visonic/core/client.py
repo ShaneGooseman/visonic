@@ -1828,7 +1828,12 @@ class VisonicClient:
                  "switches": x10
                }
 
-    def sendCommand(self, message : str, command : AlPanelCommand, code : str, partitions : set = {1,2,3}) -> bool:   # the return value indicates whether any sensors needed to be bypassed
+    def sendCommand(self, message : str, command : AlPanelCommand, code : str, partitions : set | None = None) -> bool:   # the return value indicates whether any sensors needed to be bypassed
+        """Send an arm/disarm command. ``partitions`` defaults to all of them.
+
+        ``None`` means "all partitions"; the logic below already treats it that way, so
+        the mutable default is not needed.
+        """
         if not self.DisableAllCommands:
             codeRequired = self.isCodeRequired()
             if (codeRequired and code is not None) or not codeRequired:
@@ -1882,7 +1887,10 @@ class VisonicClient:
                                 self.logstate_debug(f"         Requesting sensor bypass update")
                                 self.visonicProtocol.requestSensorBypassStateUpdate()
 
-                                self._generateBusEventReason(PanelCondition.CHECK_ARM_DISARM_COMMAND, retval, command.name, "Request Arm/Disarm", list(partitions)[0] if len(list(partitions)) == 1 else None)
+                                # None is a valid "no specific partition" input, so the reason
+                                # carries a partition only when exactly one was requested.
+                                commissioned = sorted(partitions) if partitions is not None else []
+                                self._generateBusEventReason(PanelCondition.CHECK_ARM_DISARM_COMMAND, retval, command.name, "Request Arm/Disarm", commissioned[0] if len(commissioned) == 1 else None)
                                 return didBypassSensor
                             else:
                                 self._generateBusEventReason(PanelCondition.CHECK_ARM_DISARM_COMMAND, AlCommandStatus.FAIL_USER_CONFIG_PREVENTED , command.name, "Request Arm/Disarm")

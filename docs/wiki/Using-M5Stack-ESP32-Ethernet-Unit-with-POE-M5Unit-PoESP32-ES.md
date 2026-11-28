@@ -19,7 +19,7 @@ Esta guía explica cómo flashear **ESPHome** en una unidad **M5Stack ESP32 Ethe
 
 ## Plantilla YAML de ESPHome
 Utiliza la plantilla actualizada incluida en este repositorio:
-- [`custom_components/visonic/examples/esphome/visonic_esphome_poesp32_serial_bridge.yaml`](https://github.com/ShaneGooseman/visonic/blob/master/custom_components/visonic/examples/esphome/visonic_esphome_poesp32_serial_bridge.yaml)
+- [`examples/esphome/visonic_esphome_poesp32_serial_bridge.yaml`](https://github.com/ShaneGooseman/visonic/blob/master/examples/esphome/visonic_esphome_poesp32_serial_bridge.yaml)
 
 Configura `secrets.yaml` con `network_port` (ej. `10077`), `panel_baud_rate` (`9600` o `38400`) y `device_password`.
 

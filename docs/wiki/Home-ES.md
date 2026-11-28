@@ -15,7 +15,7 @@ Visonic fabrica las series de paneles de alarma PowerMax y PowerMaster. Esta int
 Existen 4 opciones de conexión local:
 1. **Serie directo (USB / RS-232 TTL):** Un cable USB-a-TTL conectado directamente al conector interno PC/IP o RS-232 del panel.
 2. **Ethernet directo (puente serie a TCP):** Un conversor serie-a-Ethernet cableado o Wi-Fi (como USR-TCP232-T2/E2, USR-WIFI232-D2, NodeMCU con `esp-link` o `ser2net` en una Raspberry Pi).
-3. **Puente serie con ESPHome:** Un ESP32 o ESP8266 ejecutando ESPHome con `stream_server` (las plantillas YAML listas para usar están en `custom_components/visonic/examples/esphome/`).
+3. **Puente serie con ESPHome:** Un ESP32 o ESP8266 ejecutando ESPHome con `stream_server` (las plantillas YAML listas para usar están en `examples/esphome/`).
 4. **Ethernet mediante proxy (`visonic_proxy` + PowerLink 3.1):** Permite usar tu módulo hardware PowerLink 3.1 junto con [`ShaneGooseman/visonic_proxy`](https://github.com/ShaneGooseman/visonic_proxy) (fork de [`msp1974/visonic_proxy`](https://github.com/msp1974/visonic_proxy)) para que la app móvil Visonic PowerManage y Home Assistant funcionen simultáneamente (en modo socket `5002` o WebSocket `8082`). Esta integración está específicamente diseñada para trabajar con `ShaneGooseman/visonic_proxy`, aunque también funciona con el `visonic_proxy` original del que es fork. Este fork incluye **autodescubrimiento Zeroconf** (`_visonic._tcp.local.`), **revinculación de entidades en reconexiones** y **optimización de keepalives en modo Powerlink (Puenteado)** (suprimiendo `AB 03` redundantes para no competir con la app móvil).
 
 ## Novedades y mejoras de este fork
@@ -235,7 +235,7 @@ Los parámetros marcados con `*` se establecen al crear la integración (los de 
 | | Armado ausente / en casa instantáneo | `No` / `No` | Si se activa, **anula el retardo de entrada** (la alarma salta al instante sin cuenta atrás al entrar). Déjalo en `No` para respetar la cuenta atrás configurada en el panel. |
 | | Permitir armado / desarmado remoto | `No` / `No` | Autoriza armar y desarmar el panel desde Home Assistant. |
 | | Permitir anulación (bypass) | `No` | Permite anular sensores individuales desde HA. |
-| | Archivo XML / CSV de registro | `""` | Ruta relativa **dentro de `/config`** para exportar el historial (se bloquea cualquier ruta fuera de `/config`). Copia `custom_components/visonic/examples/visonic_template.xml` a `/config/templates/` (o `/config/xml/`, `/config/www/`, `/config/`) para personalizar el XML. |
+| | Archivo XML / CSV de registro | `""` | Ruta relativa **dentro de `/config`** para exportar el historial (se bloquea cualquier ruta fuera de `/config`). Copia `examples/visonic_template.xml` a `/config/templates/` (o `/config/xml/`, `/config/www/`, `/config/`) para personalizar el XML. |
 | | Opciones de registro | — | Eventos HA por entrada o al finalizar, fila de encabezado CSV, orden inverso, máximo de entradas (`10000`). |
 
 ---
@@ -322,13 +322,13 @@ Principales atributos en `alarm_control_panel.visonic_alarm` (los de nombre en m
 <a name="utilidades-adicionales-ejemplos-y-puente"></a>
 # Utilidades adicionales (Ejemplos y puente)
 
-Las herramientas independientes y plantillas ESPHome se encuentran en `custom_components/visonic/examples/`:
+Las herramientas independientes y plantillas ESPHome están en el directorio `examples/` en la raíz del repositorio (no se instalan con la integración):
 
 - **`examples/bridge.py`:** Puentea una conexión TCP del panel a un puerto COM virtual (por ejemplo `com0com` en Windows) para usar *PowerMaster Remote Programmer*:
   ```bash
-  python3 custom_components/visonic/examples/bridge.py -address 192.168.X.Y -port TuPuerto -usb COM1
+  python3 examples/bridge.py -address 192.168.X.Y -port TuPuerto -usb COM1
   ```
-- **`examples/simple_example.py`** y **`examples/complete_example.py`:** Permiten probar la comunicación con el panel por línea de comandos sin Home Assistant (instala las dependencias con `pip install -r custom_components/visonic/examples/requirements.txt`; ya no se requiere `Pillow`).
+- **`examples/simple_example.py`** y **`examples/complete_example.py`:** Permiten probar la comunicación con el panel por línea de comandos sin Home Assistant (instala las dependencias con `pip install -r examples/requirements.txt`; ya no se requiere `Pillow`).
 - **`examples/MessageDecoder.py`:** Decodifica tramas hexadecimales capturadas de Visonic sin conexión.
 - **`examples/visonic_template.xml`:** Plantilla Jinja2 de ejemplo para exportar el registro de eventos en XML.
 - **`examples/esphome/`:** Plantillas YAML de ESPHome listas para ESP32 (`visonic_esphome_esp32_serial_bridge.yaml`), M5Stack PoESP32 (`visonic_esphome_poesp32_serial_bridge.yaml`) y Wemos D1 R2 (`visonic_esphome_wemos_d1_r2_siren.yaml`).

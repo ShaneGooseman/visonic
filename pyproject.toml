@@ -23,13 +23,14 @@ select = [
 
 [tool.ruff.lint.per-file-ignores]
 # Standalone command line prototypes kept for reference; they are not imported by
-# the integration and are excluded from the quality gate.
-"custom_components/visonic/examples/**" = ["ALL"]
+# the integration and are excluded from the quality gate. They live at the root of
+# the repository, not inside the integration directory, so they are not shipped.
+"examples/**" = ["ALL"]
 
 [tool.mypy]
 python_version = "3.13"
 files = ["custom_components/visonic"]
-exclude = ["custom_components/visonic/examples"]
+exclude = ["examples"]
 # Home Assistant and its dependencies are not installed in CI, so third party
 # imports resolve to Any. Both settings keep the result stable across machines.
 ignore_missing_imports = true

@@ -4,7 +4,9 @@ import asyncio
 import os,sys,inspect,traceback
 # set the parent directory on the import path
 currentdir = os.path.dirname(os.path.abspath(inspect.getfile(inspect.currentframe())))
-parentdir = os.path.dirname(currentdir)
+# The integration lives in custom_components/visonic; the standalone tools now sit
+# at the root of the repository, so the import path is spelled out.
+parentdir = os.path.join(os.path.dirname(currentdir), "custom_components", "visonic")
 sys.path.insert(1000000,parentdir) 
 
 import logging
@@ -30,10 +32,15 @@ handler.setFormatter(formatter)
 log.addHandler(handler)
 
 
-loop = asyncio.new_event_loop()
-asyncio.set_event_loop(loop)
 
 
-visonicProtocol = VisonicProtocol(panelConfig={}, panel_id=0, loop=loop)
-visonicProtocol.setLogger(log)
-visonicProtocol.handle_msgtype_testing(bytearray.fromhex(d))
+async def main():
+    # The protocol takes the running loop, so it has to be built inside a coroutine.
+    visonicProtocol = VisonicProtocol(
+        panelConfig={}, panel_id=0, loop=asyncio.get_running_loop()
+    )
+    visonicProtocol.setLogger(log)
+    visonicProtocol.handle_msgtype_testing(bytearray.fromhex(d))
+
+
+asyncio.run(main())

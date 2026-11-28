@@ -14,8 +14,8 @@ This guide explains how to use a **Wemos D1 R2** (ESP8266) running **ESPHome** a
 
 ## ESPHome Configuration Template
 Instead of external ZIP archives, the maintained YAML template is included directly in this repository:
-- [`custom_components/visonic/examples/esphome/visonic_esphome_wemos_d1_r2_siren.yaml`](https://github.com/ShaneGooseman/visonic/blob/master/custom_components/visonic/examples/esphome/visonic_esphome_wemos_d1_r2_siren.yaml)
-- *(For newer ESP32 boards, see [`visonic_esphome_esp32_serial_bridge.yaml`](https://github.com/ShaneGooseman/visonic/blob/master/custom_components/visonic/examples/esphome/visonic_esphome_esp32_serial_bridge.yaml).)*
+- [`examples/esphome/visonic_esphome_wemos_d1_r2_siren.yaml`](https://github.com/ShaneGooseman/visonic/blob/master/examples/esphome/visonic_esphome_wemos_d1_r2_siren.yaml)
+- *(For newer ESP32 boards, see [`visonic_esphome_esp32_serial_bridge.yaml`](https://github.com/ShaneGooseman/visonic/blob/master/examples/esphome/visonic_esphome_esp32_serial_bridge.yaml).)*
 
 Create or update your ESPHome `secrets.yaml` with your Wi-Fi credentials, static IP, TCP port (e.g., `10077`), panel baud rate (`9600` or `38400`), and API/OTA password.
 
