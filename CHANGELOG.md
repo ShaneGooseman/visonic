@@ -6,6 +6,48 @@ y el versionado [SemVer](https://semver.org/lang/es/).
 All notable changes to this fork. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)
 and [SemVer](https://semver.org/).
 
+## [Unreleased]
+
+Infraestructura de calidad. **Sin cambios de código de ejecución**: la integración se comporta igual que en `1.1.1`.
+
+### Español
+
+#### Añadido
+
+- **`pyproject.toml`** con los conjuntos de reglas de Ruff (`E9`, `F`, `B`, `I`) y la configuración de Mypy fijados, de modo que los resultados son reproducibles y no dependen de la versión de la herramienta ni de la configuración local. `examples/` queda excluido del análisis.
+- **Verja de calidad con trinquete** (`scripts/quality_gate.py` y `scripts/quality_baseline.json`): registra cuántos hallazgos produce cada regla en cada fichero y falla si un fichero gana hallazgos, si aparece un fichero nuevo con hallazgos o si una regla que estaba limpia empieza a saltar. Las mejoras se reportan y se pueden consolidar con `--update`.
+- **Tier de tolerancia cero** dentro de la verja (`E9`, `F63`, `F7`, `F82`, `F821`): errores de sintaxis y nombres indefinidos deben ser **cero**; hoy lo son.
+- **Workflow `Quality gates`** (`.github/workflows/quality.yaml`): ejecuta la guarda de dependencias y la verja en cada push y pull request, con Ruff y Mypy fijados a las versiones de la línea base.
+- **Guarda de dependencias** (`tests/test_manifest_dependencies.py`): recorre los imports de módulo e incondicionales y exige que estén en la biblioteca estándar, los aporte Home Assistant o figuren en `requirements` del manifiesto.
+
+#### Corregido
+
+- **Dependencias no declaradas:** `aioesphomeapi` y `requests` se importan en el momento de carga de la integración pero no figuraban en `manifest.json`. En una instalación limpia en la que no estuvieran ya presentes, la integración no podía importarse. Ahora están declarados. Se dejan **sin fijar a propósito**: no hay una versión verificada para HA 2026.5.1 y fijar una equivocada podría degradar una dependencia compartida (el caso de `aioesphomeapi`, que usa la integración ESPHome).
+
+#### Notas
+
+- Las cifras documentadas cambian de **670 → 263** (Ruff) y **399 → 367** (Mypy) porque antes se medían con el conjunto de reglas por defecto de la versión de Ruff instalada y sin excluir `examples/`. Las nuevas cifras corresponden al conjunto fijado en `pyproject.toml` y son reproducibles.
+- La deuda restante no se ha tocado: la verja impide que aumente, no exige limpiarla de golpe.
+
+### English
+
+#### Added
+
+- **`pyproject.toml`** with the Ruff rule set (`E9`, `F`, `B`, `I`) and the Mypy configuration pinned, so results are reproducible instead of depending on the tool version and the local setup. `examples/` is excluded from the analysis.
+- **Ratchet quality gate** (`scripts/quality_gate.py` and `scripts/quality_baseline.json`): it records how many findings each rule produces in each file and fails when a file gains findings, when a new file starts reporting, or when a rule that was clean starts firing. Improvements are reported and can be locked in with `--update`.
+- **Zero-tolerance tier** inside the gate (`E9`, `F63`, `F7`, `F82`, `F821`): syntax errors and undefined names must be **zero**; they currently are.
+- **`Quality gates` workflow** (`.github/workflows/quality.yaml`): runs the dependency guard and the gate on every push and pull request, with Ruff and Mypy pinned to the baseline versions.
+- **Dependency guard** (`tests/test_manifest_dependencies.py`): parses the module-level, unconditional imports and requires them to be in the standard library, provided by Home Assistant, or listed in the manifest `requirements`.
+
+#### Fixed
+
+- **Undeclared dependencies:** `aioesphomeapi` and `requests` were imported at integration load time but missing from `manifest.json`. On a clean installation where they were not already present, the integration could not be imported. Both are declared now. They are deliberately left **unpinned**: there is no verified version for HA 2026.5.1 and pinning a wrong one could downgrade a shared dependency (`aioesphomeapi` is also used by the ESPHome integration).
+
+#### Notes
+
+- The documented numbers move from **670 → 263** (Ruff) and **399 → 367** (Mypy) because they used to be measured with the default rule set of the installed Ruff version and without excluding `examples/`. The new numbers correspond to the rule set pinned in `pyproject.toml` and are reproducible.
+- The remaining debt is untouched: the gate stops it from growing, it does not require cleaning it up in one go.
+
 ## [1.1.1] - 2026-11-28
 
 Release de coherencia: la versión declarada vuelve a coincidir con el tag y la release publicados. **Sin cambios de

@@ -1,0 +1,38 @@
+# Quality tooling for the Visonic integration.
+#
+# Everything here is pinned so that the numbers reported by the tools are
+# reproducible: without this file Ruff falls back to whatever rule set its own
+# version happens to ship, which changes between releases.
+#
+# The rule set below is deliberately narrow. It only contains rules that find
+# real defects (undefined names, unused code, mutable defaults, import cycles
+# and ordering) and leaves style-only rules out for now. scripts/quality_gate.py
+# records the current number of findings and fails when it grows, so the
+# codebase can only get better, never worse.
+
+[tool.ruff]
+target-version = "py313"
+
+[tool.ruff.lint]
+select = [
+    "E9",  # syntax and runtime errors (E902, E999...)
+    "F",   # pyflakes: undefined names, unused imports/variables, f-string bugs
+    "B",   # flake8-bugbear: mutable defaults, bare except, loop variable capture
+    "I",   # isort: import grouping and ordering
+]
+
+[tool.ruff.lint.per-file-ignores]
+# Standalone command line prototypes kept for reference; they are not imported by
+# the integration and are excluded from the quality gate.
+"custom_components/visonic/examples/**" = ["ALL"]
+
+[tool.mypy]
+python_version = "3.13"
+files = ["custom_components/visonic"]
+exclude = ["custom_components/visonic/examples"]
+# Home Assistant and its dependencies are not installed in CI, so third party
+# imports resolve to Any. Both settings keep the result stable across machines.
+ignore_missing_imports = true
+no_implicit_optional = true
+show_error_codes = true
+pretty = false

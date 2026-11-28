@@ -24,25 +24,41 @@ Home Assistant y sin red.**
 
 ## Verjas de calidad
 
-Ejecutar desde la raíz del repositorio antes de abrir un cambio:
+El análisis estático está configurado en [`pyproject.toml`](https://github.com/ShaneGooseman/visonic/blob/master/pyproject.toml).
+Todo cambio debe pasar:
 
 ```bash
-python -m unittest discover -s tests -v     # tests funcionales + regresión
-python -m ruff check custom_components/visonic
-python -m mypy custom_components/visonic --ignore-missing-imports
+python -m unittest discover -s tests -v      # tests funcionales, regresión y guardas
+python scripts/quality_gate.py               # Ruff + Mypy contra la línea base registrada
 ```
-
-Líneas base actuales (release `1.1.1`):
 
 | Verja | Línea base | Notas |
 | --- | --- | --- |
-| `unittest` | **38 tests, todos en verde** | 32 funcionales + 6 de tramas doradas |
-| `ruff` | 670 hallazgos | Mayoritariamente estilo; el repositorio aún no tiene `ruff.toml`, así que el conjunto de reglas depende de la configuración local |
-| `mypy` | 399 errores en 17 ficheros | Dominan `protocol/visonic.py` (249) y `core/client.py` (83) |
-| CI | `.github/workflows/tests.yaml` ejecuta solo `unittest` | `hassfest` y la validación de HACS también se ejecutan en cada push |
+| `unittest` | **41 tests, todos en verde** | 32 funcionales + 6 de tramas doradas + 3 de dependencias del manifiesto |
+| `ruff` (`E9`, `F`, `B`, `I`) | 263 hallazgos | Repositorio completo; conjunto de reglas fijado en `pyproject.toml`, `examples/` excluido |
+| `mypy` | 367 errores en 13 ficheros | Dominan `protocol/visonic.py` y `core/client.py` |
+| Tier de tolerancia cero | **0 hallazgos** | `E9`, `F63`, `F7`, `F82`, `F821`: errores de sintaxis y nombres indefinidos |
+| CI | workflows `Quality gates` y `Run Tests` | `hassfest` y la validación de HACS también en cada push |
 
-Los recuentos de Ruff y Mypy **no** son un objetivo a alcanzar de una vez; están registrados para que los cambios
-futuros no empeoren las cifras.
+No se espera que Ruff y Mypy estén limpios. La verja es un **trinquete**:
+[`scripts/quality_baseline.json`](https://github.com/ShaneGooseman/visonic/blob/master/scripts/quality_baseline.json)
+registra cuántos hallazgos produce cada regla en cada fichero, y
+`python scripts/quality_gate.py` falla cuando un fichero gana hallazgos, cuando aparece un fichero nuevo con
+hallazgos, o cuando una regla que estaba limpia empieza a saltar. Las mejoras se reportan pero nunca hacen fallar la
+verja, y se pueden consolidar con `--update`.
+
+Ambas herramientas están fijadas (`ruff 0.17.6`, `mypy 2.4.1`) y la verja se niega a ejecutarse con otra versión, de
+modo que las cifras son comparables entre máquinas y ejecuciones de CI.
+
+### Guarda de dependencias
+
+`tests/test_manifest_dependencies.py` recorre los imports **de módulo e incondicionales** y exige que cada uno
+pertenezca a la biblioteca estándar, lo aporte Home Assistant, o esté listado en `requirements` de `manifest.json`. Es
+el único conjunto de imports que puede romper `async_setup_entry` antes de ejecutarse, y es fácil equivocarse: la
+integración importaba `aioesphomeapi` y `requests` sin declararlos, lo que falla en una instalación limpia con una
+traza que el usuario no puede interpretar. Los imports dentro de funciones (perezosos), dentro de `if` (las ramas de
+MicroPython) y dentro de `try` (los fallbacks autónomos) se ignoran a propósito.
+
 
 ## El arnés de tramas doradas
 
@@ -133,12 +149,11 @@ impacto en estabilidad o funcionalidad.
 | Media | El índice directo en `pmZoneTypeKey` puede lanzar `KeyError` antes de la comprobación de modo | [`protocol/visonic.py`](https://github.com/ShaneGooseman/visonic/blob/master/custom_components/visonic/protocol/visonic.py) `_handle_msgtypeA6` |
 | Media | El despatcher sondea cada 10 ms mientras espera respuesta (hasta 10 s por intercambio) | [`protocol/visonic.py`](https://github.com/ShaneGooseman/visonic/blob/master/custom_components/visonic/protocol/visonic.py) `_despatcher` |
 | Media | El panel de alarma reconstruye todo su diccionario de estado (`merge` + `deepcopy`) en cada evento, con refresco forzado | [`alarm_control_panel.py`](https://github.com/ShaneGooseman/visonic/blob/master/custom_components/visonic/alarm_control_panel.py) `async_update` |
-| Media | `aioesphomeapi` y `requests` se importan pero no se declaran en `manifest.json`, y `serialx` no está fijado | [`manifest.json`](https://github.com/ShaneGooseman/visonic/blob/master/custom_components/visonic/manifest.json) |
+| Media | `aioesphomeapi` y `requests` están declarados como requisitos, pero `serialx` sigue sin fijar; no se ha verificado la versión que trae HA 2026.5.1 | [`manifest.json`](https://github.com/ShaneGooseman/visonic/blob/master/custom_components/visonic/manifest.json) |
 | Media | `VisonicSchema.getConfig()` devuelve `str()` de los marcadores de voluptuous, así que las entradas creadas por zeroconf arrastran claves basura | [`core/schema.py`](https://github.com/ShaneGooseman/visonic/blob/master/custom_components/visonic/core/schema.py) |
 | Media | La entidad de imagen nunca pasa a no disponible cuando el panel desaparece | [`image.py`](https://github.com/ShaneGooseman/visonic/blob/master/custom_components/visonic/image.py) |
 | Baja | `examples/` (1,8 kLOC) se distribuye dentro del directorio de la integración | [`examples/`](https://github.com/ShaneGooseman/visonic/tree/master/custom_components/visonic/examples) |
 | Baja | Argumentos por defecto mutables (`partitions={1,2,3}`, `options=[]`, `d={}`) | varios módulos |
-| Baja | No hay `pyproject.toml`/`ruff.toml`/`mypy.ini`, así que los resultados del análisis estático no son reproducibles | raíz del repositorio |
 
 Cualquier cambio que modifique **cuándo** o **qué** se envía al panel debe validarse contra un panel físico o contra
 un [`visonic_proxy`](https://github.com/ShaneGooseman/visonic_proxy) en marcha antes de publicarse. Los snapshots

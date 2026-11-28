@@ -2,11 +2,11 @@
 
 from __future__ import annotations
 
-from pathlib import Path
 import sys
 import tempfile
-from types import SimpleNamespace
 import unittest
+from pathlib import Path
+from types import SimpleNamespace
 
 VISONIC_DIR = Path(__file__).resolve().parents[1] / "custom_components" / "visonic"
 if str(VISONIC_DIR) not in sys.path:

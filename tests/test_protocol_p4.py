@@ -4,9 +4,9 @@ from __future__ import annotations
 
 import asyncio
 import json
-from pathlib import Path
 import sys
 import unittest
+from pathlib import Path
 
 VISONIC_DIR = Path(__file__).resolve().parents[1] / "custom_components" / "visonic"
 if str(VISONIC_DIR) not in sys.path:
