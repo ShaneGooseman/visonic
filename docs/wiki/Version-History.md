@@ -7,6 +7,23 @@ This fork is versioned independently from the upstream project. The version that
 - Canonical change history: [`CHANGELOG.md`](https://github.com/ShaneGooseman/visonic/blob/master/CHANGELOG.md)
 - All releases: [Releases](https://github.com/ShaneGooseman/visonic/releases)
 
+## `1.1.4` — 2026-11-28
+
+Release: [`v1.1.4`](https://github.com/ShaneGooseman/visonic/releases/tag/v1.1.4)
+
+Fix for the per-partition alarm entities, with no change to the communication timing. It only affects panels with
+several partitions, where the entities could previously be lost.
+
+### Fixed
+- **Per-partition alarm entities:** they are tracked in `runtime_data.partition_entities` and their creation is idempotent and order independent. Previously a partition request that arrived before the main entity existed was a silent no-op, so the partitions were never added, and a second dispatch would have created new entities with the same `unique_id`. Partitions are now evaluated whenever the main entity is created, a repeated dispatch reuses the tracked entities, and unloading the integration clears the tracking. `update_before_add` (deprecated) is no longer passed.
+
+### Added
+- **`tests/ha/test_partition_entities.py`** (7 tests): main entity plus one per partition, a partition request before the main entity exists, repeated dispatches without duplicates, a partition discovered later, partition 0 excluded, a panel without partitions, and the tracking released on unload.
+
+### Notes
+- The earlier description of this issue ("orphan entities and a `unique_id` collision on reload") was **not reproducible**: `async_unload_platforms` removes the entities and the registry reuses them by `unique_id`. The real defect was smaller and is the one fixed here.
+- Home Assistant layer: **14 tests** on `2026.5.1` and `2026.10.4`.
+
 ## `1.1.3` — 2026-11-28
 
 Release: [`v1.1.3`](https://github.com/ShaneGooseman/visonic/releases/tag/v1.1.3)

@@ -2,7 +2,7 @@
 
 # Panel de Alarma Visonic para Home Assistant
 
-**Versión actual:** [`1.1.3`](https://github.com/ShaneGooseman/visonic/releases/tag/v1.1.3) — [notas de la release](https://github.com/ShaneGooseman/visonic/wiki/Version-History-ES) · [Historial de cambios](https://github.com/ShaneGooseman/visonic/blob/master/CHANGELOG.md)
+**Versión actual:** [`1.1.4`](https://github.com/ShaneGooseman/visonic/releases/tag/v1.1.4) — [notas de la release](https://github.com/ShaneGooseman/visonic/wiki/Version-History-ES) · [Historial de cambios](https://github.com/ShaneGooseman/visonic/blob/master/CHANGELOG.md)
 
 **Integración personalizada local** para Home Assistant (bifurcada de [davesmeghead/visonic](https://github.com/davesmeghead/visonic) y mantenida en [ShaneGooseman/visonic](https://github.com/ShaneGooseman/visonic)).
 
@@ -37,6 +37,7 @@ Este fork se versiona de forma independiente del proyecto original. La versión 
 
 | Versión | Fecha | Novedades |
 |---|---|---|
+| [`1.1.4`](https://github.com/ShaneGooseman/visonic/releases/tag/v1.1.4) | 2026-11-28 | Entidades de alarma por partición: registradas, creadas de forma idempotente e independiente del orden de los dispatchers, así que un panel con varias particiones ya no las pierde. Sin cambios de temporización. |
 | [`1.1.3`](https://github.com/ShaneGooseman/visonic/releases/tag/v1.1.3) | 2026-11-28 | Correcciones de funcionalidad sin cambiar la temporización: el servicio de zonas y los eventos de comando publican `entity_id` reales, el ciclo de vida de la entrada informa de los problemas permanentes con un motivo explícito, los fotogramas `A3`/`A6` con secuencia inválida se rechazan en vez de perder el paquete, la entidad de imagen pasa a no disponible con el panel y `aioesphomeapi` pasa a ser opcional. Añade la primera capa de pruebas de Home Assistant. |
 | [`1.1.2`](https://github.com/ShaneGooseman/visonic/releases/tag/v1.1.2) | 2026-11-28 | Infraestructura de calidad: configuración de Ruff/Mypy fijada, verja con trinquete que impide que crezca la deuda técnica documentada, workflow de CI y guarda de dependencias del manifiesto. Sin cambios de comportamiento; declara el requisito que faltaba, `aioesphomeapi`. |
 | [`1.1.1`](https://github.com/ShaneGooseman/visonic/releases/tag/v1.1.1) | 2026-11-28 | Coherencia de versión: la versión declarada coincide con el tag y la release publicados. Sin cambios de código ni de comportamiento respecto a `1.1.0`. |

@@ -7,6 +7,23 @@ Este fork se versiona de forma independiente del proyecto original. La versión 
 - Historial canónico de cambios: [`CHANGELOG.md`](https://github.com/ShaneGooseman/visonic/blob/master/CHANGELOG.md)
 - Todas las releases: [Releases](https://github.com/ShaneGooseman/visonic/releases)
 
+## `1.1.4` — 2026-11-28
+
+Release: [`v1.1.4`](https://github.com/ShaneGooseman/visonic/releases/tag/v1.1.4)
+
+Corrección de las entidades de alarma por partición, sin cambios en la temporización de las comunicaciones. Solo
+afecta a paneles con varias particiones, donde antes las entidades podían perderse.
+
+### Corregido
+- **Entidades de alarma por partición:** se registran en `runtime_data.partition_entities` y su creación es idempotente e independiente del orden. Antes, una petición de particiones que llegaba antes de existir la entidad principal era un no-op silencioso, así que las particiones no se añadían nunca, y un segundo disparo habría creado entidades nuevas con el mismo `unique_id`. Ahora las particiones se evalúan cada vez que se crea la principal, un disparo repetido reutiliza las entidades registradas y al descargar la integración la traza se limpia. Se deja de pasar `update_before_add` (en desuso).
+
+### Añadido
+- **`tests/ha/test_partition_entities.py`** (7 pruebas): entidad principal más una por partición, petición de particiones antes de existir la principal, disparos repetidos sin duplicados, partición descubierta más tarde, exclusión de la partición 0, panel sin particiones y liberación de la traza al descargar.
+
+### Notas
+- La descripción anterior de este problema («entidades huérfanas y colisión de `unique_id` al recargar») **no era reproducible**: `async_unload_platforms` elimina las entidades y el registro las reutiliza por `unique_id`. El defecto real era más pequeño y es el que se corrige aquí.
+- Capa de Home Assistant: **14 pruebas** en `2026.5.1` y `2026.10.4`.
+
 ## `1.1.3` — 2026-11-28
 
 Release: [`v1.1.3`](https://github.com/ShaneGooseman/visonic/releases/tag/v1.1.3)

@@ -6,7 +6,10 @@ y el versionado [SemVer](https://semver.org/lang/es/).
 All notable changes to this fork. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)
 and [SemVer](https://semver.org/).
 
-## [Unreleased]
+## [1.1.4] - 2026-11-28
+
+Corrección de las entidades de alarma por partición, sin cambios en la temporización de las comunicaciones. Solo
+cambia el comportamiento en paneles con varias particiones, donde antes las entidades podían perderse.
 
 ### Español
 
