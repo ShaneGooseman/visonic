@@ -202,7 +202,6 @@ impacto en estabilidad o funcionalidad.
 
 | Severidad | Problema | Ubicación |
 | --- | --- | --- |
-| Alta | `_add_message_to_send_queue` encola con `loop.call_soon_threadsafe` desde el propio bucle de eventos, así que el mensaje no está en la cola cuando el llamante la consulta; por eso `setPanelBaud` informa de éxito antes de enviar el comando | [`protocol/visonic.py`](https://github.com/ShaneGooseman/visonic/blob/master/custom_components/visonic/protocol/visonic.py) `_add_message_to_send_queue`, `setPanelBaud` |
 | Alta | `reset_vars()` asigna variables del secuenciador sin `nonlocal`, así que el estado no se reinicia realmente | [`protocol/visonic.py`](https://github.com/ShaneGooseman/visonic/blob/master/custom_components/visonic/protocol/visonic.py) `reset_vars` |
 | Alta | `cleanup_stale_entities` usa un patrón que ningún `entity_id` real cumple, así que nunca elimina nada | [`__init__.py`](https://github.com/ShaneGooseman/visonic/blob/master/custom_components/visonic/__init__.py) |
 | Media | El despatcher sondea cada 10 ms mientras espera respuesta (hasta 10 s por intercambio) | [`protocol/visonic.py`](https://github.com/ShaneGooseman/visonic/blob/master/custom_components/visonic/protocol/visonic.py) `_despatcher` |
@@ -210,7 +209,7 @@ impacto en estabilidad o funcionalidad.
 | Baja | `serialx` no está fijado en `manifest.json`; aún no se ha verificado la versión que trae HA 2026.5.1 | [`manifest.json`](https://github.com/ShaneGooseman/visonic/blob/master/custom_components/visonic/manifest.json) |
 | Media | `VisonicSchema.getConfig()` devuelve `str()` de los marcadores de voluptuous, así que las entradas creadas por zeroconf arrastran claves basura | [`core/schema.py`](https://github.com/ShaneGooseman/visonic/blob/master/custom_components/visonic/core/schema.py) |
 | Baja | `examples/` (1,8 kLOC) se distribuye dentro del directorio de la integración | [`examples/`](https://github.com/ShaneGooseman/visonic/tree/master/custom_components/visonic/examples) |
-| Baja | Argumentos por defecto mutables (`partitions={1,2,3}`, `options=[]`, `d={}`) | varios módulos |
+| Baja | Argumentos por defecto mutables (`partitions={1,2,3}`, `d={}`) | varios módulos |
 
 Cualquier cambio que modifique **cuándo** o **qué** se envía al panel debe validarse contra un panel físico o contra
 un [`visonic_proxy`](https://github.com/ShaneGooseman/visonic_proxy) en marcha antes de publicarse. Los snapshots

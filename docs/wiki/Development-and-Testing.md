@@ -201,7 +201,6 @@ impact on stability or functionality.
 
 | Severity | Issue | Location |
 | --- | --- | --- |
-| High | `_add_message_to_send_queue` enqueues with `loop.call_soon_threadsafe` from the event loop itself, so the message is not in the queue when the caller checks it; `setPanelBaud` therefore reports success before the command was sent | [`protocol/visonic.py`](https://github.com/ShaneGooseman/visonic/blob/master/custom_components/visonic/protocol/visonic.py) `_add_message_to_send_queue`, `setPanelBaud` |
 | High | `reset_vars()` assigns to sequencer variables without `nonlocal`, so the sequencer state is not actually reset | [`protocol/visonic.py`](https://github.com/ShaneGooseman/visonic/blob/master/custom_components/visonic/protocol/visonic.py) `reset_vars` |
 | High | `cleanup_stale_entities` matches a pattern that real entity IDs never satisfy, so it never removes anything | [`__init__.py`](https://github.com/ShaneGooseman/visonic/blob/master/custom_components/visonic/__init__.py) |
 | Medium | The dispatcher polls every 10 ms while waiting for a response (up to 10 s per exchange) | [`protocol/visonic.py`](https://github.com/ShaneGooseman/visonic/blob/master/custom_components/visonic/protocol/visonic.py) `_despatcher` |
@@ -209,7 +208,7 @@ impact on stability or functionality.
 | Low | `serialx` is not pinned in `manifest.json`; the version shipped with HA 2026.5.1 has not been verified for pinning yet | [`manifest.json`](https://github.com/ShaneGooseman/visonic/blob/master/custom_components/visonic/manifest.json) |
 | Medium | `VisonicSchema.getConfig()` returns `str()` of the voluptuous markers, so zeroconf-created entries carry junk keys | [`core/schema.py`](https://github.com/ShaneGooseman/visonic/blob/master/custom_components/visonic/core/schema.py) |
 | Low | `examples/` (1.8 kLOC) ships inside the integration directory | [`examples/`](https://github.com/ShaneGooseman/visonic/tree/master/custom_components/visonic/examples) |
-| Low | Mutable default arguments (`partitions={1,2,3}`, `options=[]`, `d={}`) | several modules |
+| Low | Mutable default arguments (`partitions={1,2,3}`, `d={}`) | several modules |
 
 Anything that changes **when** or **what** is sent to the panel must be validated against a physical panel or a
 running [`visonic_proxy`](https://github.com/ShaneGooseman/visonic_proxy) before release. The golden snapshots prove
