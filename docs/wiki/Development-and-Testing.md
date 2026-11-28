@@ -34,7 +34,7 @@ python scripts/quality_gate.py               # Ruff + Mypy against the recorded 
 
 | Gate | Baseline | Notes |
 | --- | --- | --- |
-| `unittest` | **41 tests, all passing** | 32 functional + 6 golden-frame + 3 manifest dependency |
+| `unittest` | **42 tests, all passing** | 32 functional + 6 golden-frame + 4 manifest dependency |
 | `ruff` (`E9`, `F`, `B`, `I`) | 263 findings | Whole repository; rule set pinned in `pyproject.toml`, `examples/` excluded |
 | `mypy` | 367 errors in 13 files | `protocol/visonic.py` and `core/client.py` dominate |
 | Zero-tolerance tier | **0 findings** | `E9`, `F63`, `F7`, `F82`, `F821`: syntax errors and undefined names |
@@ -52,12 +52,18 @@ numbers stay comparable between machines and CI runs.
 
 ### Dependency guard
 
-`tests/test_manifest_dependencies.py` parses every **module-level, unconditional** import and requires it to be part of
-the standard library, provided by Home Assistant itself, or listed in `manifest.json` under `requirements`. That is
-the only set of imports that can break `async_setup_entry` before it runs, and it is easy to get wrong: the
-integration used to import `aioesphomeapi` and `requests` without declaring them, which fails on a clean installation
-with a traceback the user cannot act on. Imports inside functions (lazy), inside `if` (the MicroPython branches) and
-inside `try` (the standalone fallbacks) are deliberately ignored.
+`tests/test_manifest_dependencies.py` parses every **module-level, unconditional** import and checks the rule in both
+directions:
+
+* a third-party module that is imported must be listed in `manifest.json` `requirements`;
+* a module that Home Assistant itself provides (`homeassistant`, `voluptuous`, `requests`) must **not** be listed.
+
+That is the only set of imports that can break `async_setup_entry` before it runs, and both mistakes are easy to make.
+The integration used to import `aioesphomeapi` without declaring it, which fails on a clean installation with a
+traceback the user cannot act on; and declaring `requests` (an HA dependency) makes `hassfest` reject the build with
+`[REQUIREMENTS] Requirement requests is a dependency of Home Assistant itself and must not be listed in the manifest
+of a custom integration`, which is exactly what happened while adding this guard. Imports inside functions (lazy),
+inside `if` (the MicroPython branches) and inside `try` (the standalone fallbacks) are deliberately ignored.
 
 
 ## The golden-frame harness
@@ -150,7 +156,7 @@ impact on stability or functionality.
 | Medium | Direct index into `pmZoneTypeKey` can raise `KeyError` before the mode check | [`protocol/visonic.py`](https://github.com/ShaneGooseman/visonic/blob/master/custom_components/visonic/protocol/visonic.py) `_handle_msgtypeA6` |
 | Medium | The dispatcher polls every 10 ms while waiting for a response (up to 10 s per exchange) | [`protocol/visonic.py`](https://github.com/ShaneGooseman/visonic/blob/master/custom_components/visonic/protocol/visonic.py) `_despatcher` |
 | Medium | The alarm panel rebuilds its whole status dictionary (`merge` + `deepcopy`) on every event, with forced state refresh | [`alarm_control_panel.py`](https://github.com/ShaneGooseman/visonic/blob/master/custom_components/visonic/alarm_control_panel.py) `async_update` |
-| Medium | `aioesphomeapi` and `requests` are declared as requirements but `serialx` is unpinned; the version shipped with HA 2026.5.1 has not been verified for pinning | [`manifest.json`](https://github.com/ShaneGooseman/visonic/blob/master/custom_components/visonic/manifest.json) |
+| Low | `serialx` is not pinned in `manifest.json`; the version shipped with HA 2026.5.1 has not been verified for pinning yet | [`manifest.json`](https://github.com/ShaneGooseman/visonic/blob/master/custom_components/visonic/manifest.json) |
 | Medium | `VisonicSchema.getConfig()` returns `str()` of the voluptuous markers, so zeroconf-created entries carry junk keys | [`core/schema.py`](https://github.com/ShaneGooseman/visonic/blob/master/custom_components/visonic/core/schema.py) |
 | Medium | The image entity never becomes unavailable when the panel goes away | [`image.py`](https://github.com/ShaneGooseman/visonic/blob/master/custom_components/visonic/image.py) |
 | Low | `examples/` (1.8 kLOC) ships inside the integration directory | [`examples/`](https://github.com/ShaneGooseman/visonic/tree/master/custom_components/visonic/examples) |

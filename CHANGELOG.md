@@ -18,11 +18,11 @@ Infraestructura de calidad. **Sin cambios de código de ejecución**: la integra
 - **Verja de calidad con trinquete** (`scripts/quality_gate.py` y `scripts/quality_baseline.json`): registra cuántos hallazgos produce cada regla en cada fichero y falla si un fichero gana hallazgos, si aparece un fichero nuevo con hallazgos o si una regla que estaba limpia empieza a saltar. Las mejoras se reportan y se pueden consolidar con `--update`.
 - **Tier de tolerancia cero** dentro de la verja (`E9`, `F63`, `F7`, `F82`, `F821`): errores de sintaxis y nombres indefinidos deben ser **cero**; hoy lo son.
 - **Workflow `Quality gates`** (`.github/workflows/quality.yaml`): ejecuta la guarda de dependencias y la verja en cada push y pull request, con Ruff y Mypy fijados a las versiones de la línea base.
-- **Guarda de dependencias** (`tests/test_manifest_dependencies.py`): recorre los imports de módulo e incondicionales y exige que estén en la biblioteca estándar, los aporte Home Assistant o figuren en `requirements` del manifiesto.
+- **Guarda de dependencias en ambas direcciones** (`tests/test_manifest_dependencies.py`): exige que todo import de módulo e incondicional esté en la biblioteca estándar, lo aporte Home Assistant o figure en `requirements` del manifiesto; y comprueba además que el manifiesto **no** declare módulos que Home Assistant ya aporta, que es lo que hassfest rechaza.
 
 #### Corregido
 
-- **Dependencias no declaradas:** `aioesphomeapi` y `requests` se importan en el momento de carga de la integración pero no figuraban en `manifest.json`. En una instalación limpia en la que no estuvieran ya presentes, la integración no podía importarse. Ahora están declarados. Se dejan **sin fijar a propósito**: no hay una versión verificada para HA 2026.5.1 y fijar una equivocada podría degradar una dependencia compartida (el caso de `aioesphomeapi`, que usa la integración ESPHome).
+- **Dependencia no declarada:** `aioesphomeapi` se importa al cargar la integración pero no figuraba en `manifest.json`; en una instalación limpia en la que no estuviera ya presente, la integración no podía importarse. Ahora está declarado y se deja **sin fijar a propósito**: no hay una versión verificada para HA 2026.5.1 y fijar una equivocada podría degradar una dependencia compartida con la integración ESPHome. `requests` también se importa, pero es una dependencia del propio Home Assistant y hassfest prohíbe declararla, así que la guarda la trata como provista por HA.
 
 #### Notas
 
@@ -37,11 +37,11 @@ Infraestructura de calidad. **Sin cambios de código de ejecución**: la integra
 - **Ratchet quality gate** (`scripts/quality_gate.py` and `scripts/quality_baseline.json`): it records how many findings each rule produces in each file and fails when a file gains findings, when a new file starts reporting, or when a rule that was clean starts firing. Improvements are reported and can be locked in with `--update`.
 - **Zero-tolerance tier** inside the gate (`E9`, `F63`, `F7`, `F82`, `F821`): syntax errors and undefined names must be **zero**; they currently are.
 - **`Quality gates` workflow** (`.github/workflows/quality.yaml`): runs the dependency guard and the gate on every push and pull request, with Ruff and Mypy pinned to the baseline versions.
-- **Dependency guard** (`tests/test_manifest_dependencies.py`): parses the module-level, unconditional imports and requires them to be in the standard library, provided by Home Assistant, or listed in the manifest `requirements`.
+- **Dependency guard, both directions** (`tests/test_manifest_dependencies.py`): requires every module-level, unconditional import to be in the standard library, provided by Home Assistant, or listed in the manifest `requirements`; and it also checks that the manifest does **not** declare modules Home Assistant provides, which is what hassfest rejects.
 
 #### Fixed
 
-- **Undeclared dependencies:** `aioesphomeapi` and `requests` were imported at integration load time but missing from `manifest.json`. On a clean installation where they were not already present, the integration could not be imported. Both are declared now. They are deliberately left **unpinned**: there is no verified version for HA 2026.5.1 and pinning a wrong one could downgrade a shared dependency (`aioesphomeapi` is also used by the ESPHome integration).
+- **Undeclared dependency:** `aioesphomeapi` was imported at integration load time but missing from `manifest.json`; on a clean installation where it was not already present, the integration could not be imported. It is declared now and deliberately left **unpinned**: there is no verified version for HA 2026.5.1 and pinning a wrong one could downgrade a dependency shared with the ESPHome integration. `requests` is imported as well, but it is a dependency of Home Assistant itself and hassfest forbids declaring it, so the guard treats it as provided by HA.
 
 #### Notes
 

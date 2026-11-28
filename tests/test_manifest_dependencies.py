@@ -31,11 +31,15 @@ REPO_ROOT = Path(__file__).resolve().parents[1]
 INTEGRATION_DIR = REPO_ROOT / "custom_components" / "visonic"
 MANIFEST_PATH = INTEGRATION_DIR / "manifest.json"
 
-# Modules that Home Assistant itself always provides to integrations, so they do
-# not need to be listed in "requirements".
+# Modules that Home Assistant itself provides to integrations, so they must NOT be
+# listed in "requirements". The second half of the rule matters as much as the
+# first: hassfest rejects a manifest that declares an HA dependency, with
+# "[REQUIREMENTS] Requirement <name> is a dependency of Home Assistant itself and
+# must not be listed in the manifest of a custom integration".
 PROVIDED_BY_HOME_ASSISTANT = {
     "homeassistant",  # the platform itself
     "voluptuous",  # config schema validation, a hard dependency of HA core
+    "requests",  # HTTP client shipped and pinned by HA core
 }
 
 # Module root -> distribution name on PyPI, for the cases where they differ.
@@ -119,6 +123,21 @@ class TestManifestDependencies(unittest.TestCase):
                 r"^[a-z0-9][a-z0-9._-]*$",
                 f"unexpected requirement name after normalisation: {requirement!r}",
             )
+
+    def test_provided_by_home_assistant_is_not_declared(self) -> None:
+        """The manifest must not list modules that Home Assistant provides.
+
+        Declaring one makes hassfest fail the build, so the rule is checked here
+        as well to catch it before pushing.
+        """
+        declared = declared_requirements()
+        offenders = sorted(declared & set(PROVIDED_BY_HOME_ASSISTANT))
+        self.assertEqual(
+            offenders,
+            [],
+            "manifest.json declares requirements that Home Assistant itself "
+            f"provides and hassfest will reject: {offenders}",
+        )
 
     def test_manifest_is_valid_json_with_expected_keys(self) -> None:
         """The manifest parses and keeps the keys the integration relies on."""
