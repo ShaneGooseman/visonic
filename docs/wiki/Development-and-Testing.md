@@ -35,7 +35,7 @@ python scripts/quality_gate.py               # Ruff + Mypy against the recorded 
 | Gate | Baseline | Notes |
 | --- | --- | --- |
 | `unittest` | **55 tests, all passing** | 32 functional + 6 golden-frame + 4 manifest dependency + 7 entity resolution + 6 decoder guards |
-| `Home Assistant tests` | **7 tests, all passing** | pytest against `homeassistant==2026.5.1` in its own workflow |
+| `Home Assistant tests` | **7 tests on two versions** | matrix `2026.5.1` / `2026.10.4`, plus an import smoke test on `2026.11.3` |
 | `ruff` (`E9`, `F`, `B`, `I`) | 263 findings | Whole repository; rule set pinned in `pyproject.toml`, `examples/` excluded |
 | `mypy` | 367 errors in 13 files | `protocol/visonic.py` and `core/client.py` dominate |
 | Zero-tolerance tier | **0 findings** | `E9`, `F63`, `F7`, `F82`, `F821`: syntax errors and undefined names |
@@ -142,8 +142,25 @@ Two environment notes worth knowing before trying to run this locally:
 * **Python 3.14 is required.** On Python 3.13 the newest available harness build pins Home Assistant 2026.2.3, which
   predates the `SerialPortSelector` that `config_flow` imports, so the integration cannot even be imported.
 
-The `Home Assistant tests` workflow runs exactly this on every push, so the coverage is enforced while the `unittest`
-suite stays free of third-party dependencies.
+### Which Home Assistant versions are covered
+
+`homeassistant` in `hacs.json` is the *minimum* (`2026.5.1`), inherited from the fork. It was never verified until this
+test layer existed; now each end of the range is exercised on every push:
+
+| Job | Home Assistant | What it proves |
+| --- | --- | --- |
+| `HA 2026.5.1` | declared minimum | the full test layer passes on the oldest supported version |
+| `HA 2026.10.4` | newest harness available | the full test layer passes on a current release |
+| `Import on HA 2026.11.3` | newest Home Assistant | the integration and **every platform module** import cleanly |
+
+The last one exists because `pytest-homeassistant-custom-component` is published shortly *after* each Home Assistant
+release: at the time of writing the newest harness pins `2026.10.4`, while the version this integration is actually
+run against is `2026.11.3`. A missing or renamed Home Assistant API is the most likely breakage and it shows up at
+import time, so importing the integration and all of its platforms against that exact version already catches it
+(that is how the missing `SerialPortSelector` was found). When the harness catches up, the matrix entry can simply be
+bumped.
+
+The `unittest` suite stays free of third-party dependencies, so it keeps running on every Python 3.13 setup.
 
 ## Receive-path benchmark
 

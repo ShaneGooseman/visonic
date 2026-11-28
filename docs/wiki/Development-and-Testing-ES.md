@@ -35,7 +35,7 @@ python scripts/quality_gate.py               # Ruff + Mypy contra la línea base
 | Verja | Línea base | Notas |
 | --- | --- | --- |
 | `unittest` | **55 tests, todos en verde** | 32 funcionales + 6 de tramas doradas + 4 de dependencias del manifiesto + 7 de resolución de entidades + 6 de guardas del decodificador |
-| `Home Assistant tests` | **7 tests, todos en verde** | pytest contra `homeassistant==2026.5.1` en su propio workflow |
+| `Home Assistant tests` | **7 tests en dos versiones** | matriz `2026.5.1` / `2026.10.4`, más un smoke test de importación en `2026.11.3` |
 | `ruff` (`E9`, `F`, `B`, `I`) | 263 hallazgos | Repositorio completo; conjunto de reglas fijado en `pyproject.toml`, `examples/` excluido |
 | `mypy` | 367 errores en 13 ficheros | Dominan `protocol/visonic.py` y `core/client.py` |
 | Tier de tolerancia cero | **0 hallazgos** | `E9`, `F63`, `F7`, `F82`, `F821`: errores de sintaxis y nombres indefinidos |
@@ -143,8 +143,25 @@ Dos notas de entorno que conviene conocer antes de intentar ejecutarlas en local
 * **Requiere Python 3.14.** En Python 3.13 el build más reciente disponible fija Home Assistant 2026.2.3, anterior al
   `SerialPortSelector` que importa `config_flow`, así que la integración no se puede ni importar.
 
-El workflow `Home Assistant tests` ejecuta exactamente esto en cada push, de modo que la cobertura queda garantizada
-sin que la batería `unittest` dependa de terceros.
+### Qué versiones de Home Assistant están cubiertas
+
+`homeassistant` en `hacs.json` es el *mínimo* (`2026.5.1`), heredado del fork. Nunca se había verificado hasta que
+existe esta capa de pruebas; ahora cada extremo del rango se ejercita en cada push:
+
+| Job | Home Assistant | Qué demuestra |
+| --- | --- | --- |
+| `HA 2026.5.1` | mínimo declarado | toda la batería pasa en la versión soportada más antigua |
+| `HA 2026.10.4` | arnés más reciente disponible | toda la batería pasa en una release actual |
+| `Import on HA 2026.11.3` | Home Assistant más reciente | la integración y **todos los módulos de plataforma** importan sin errores |
+
+El último existe porque `pytest-homeassistant-custom-component` se publica poco *después* de cada release de Home
+Assistant: en el momento de escribir esto el arnés más nuevo fija `2026.10.4`, mientras que la versión con la que se
+ejecuta realmente esta integración es `2026.11.3`. Una API de Home Assistant eliminada o renombrada es la rotura más
+probable y aparece al importar, así que importar la integración y todas sus plataformas contra esa versión exacta ya
+la detecta (así se encontró el `SerialPortSelector` que faltaba). Cuando el arnés se ponga al día, basta con subir la
+entrada de la matriz.
+
+La batería `unittest` sigue sin dependencias de terceros, así que se ejecuta en cualquier entorno con Python 3.13.
 
 ## Banco del camino de recepción
 
