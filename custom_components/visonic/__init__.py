@@ -11,14 +11,14 @@ import voluptuous as vol
 import collections
 from collections import namedtuple
 from .config_flow import async_validate_ethernet_connection
-from homeassistant.config_entries import ConfigEntry, ConfigEntryState
+from homeassistant.config_entries import ConfigEntryState
 from homeassistant.core import HomeAssistant, ServiceValidationError, valid_entity_id, ServiceCall, ServiceResponse, SupportsResponse
 from homeassistant.exceptions import ConfigEntryError, ConfigEntryNotReady
 from homeassistant.helpers import config_validation as cv
 from homeassistant.components import persistent_notification
 from homeassistant.helpers.translation import async_translate_state
 from homeassistant.const import STATE_UNAVAILABLE
-from homeassistant.helpers import entity_registry as er, device_registry as dr
+from homeassistant.helpers import entity_registry as er
 
 from homeassistant.const import (
     CONF_HOST,
@@ -292,37 +292,6 @@ def translateLanguage(hass):
     _LOGGER.debug("[translateLanguage] alarm control panel event_action translated %s", pmLogEvent_t)
 
 
-async def cleanup_stale_entities(hass : HomeAssistant, config_entry: ConfigEntry):
-    import re
-    PATTERN = re.compile(r"^[^.]+\.visonic_[zsx]([0-9]{2})$")
-
-    device_registry = dr.async_get(hass)
-    entity_registry = er.async_get(hass)
-
-    # Get all devices for this config entry
-    device_entries = dr.async_entries_for_config_entry(
-        device_registry,
-        config_entry.entry_id,
-    )
-
-    for device in device_entries:
-
-        # Get ALL entities for the device
-        entries = er.async_entries_for_device(
-            entity_registry,
-            device.id,
-            include_disabled_entities=True,
-        )
-
-        for entry in entries:
-
-            # Remove entities no longer provided by integration
-            if PATTERN.match(entry.entity_id):
-                _LOGGER.info(f"Removing entity: {entry.unique_id}")  # noqa: G004
-                entity_registry.async_remove(entry.entity_id)
-                continue
-
-
 async def async_setup(hass: HomeAssistant, base_config: dict):
     """Set up the visonic component."""
     
@@ -532,8 +501,6 @@ async def async_setup_entry(hass: HomeAssistant, entry: VisonicConfigEntry) -> b
     _LOGGER.debug(f"[Visonic Setup] ************************************ create connection ************************************")
     #_LOGGER.debug(f"[Visonic Setup]       Entry data={entry.data}   options={entry.options}")
     _LOGGER.debug(f"[Visonic Setup]       Entry id={entry.entry_id} in a total of {configured_hosts(hass)} previously configured panels")
-
-    await cleanup_stale_entities(hass, entry)
 
     device_type = entry.data.get(CONF_DEVICE_TYPE, "")     # This must be set so default is an invalid setting
     if device_type == DEVICE_TYPE_USB:

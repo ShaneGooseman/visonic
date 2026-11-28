@@ -195,6 +195,8 @@ El arnés cubre la capa de protocolo y `tests/ha` cubre el andamiaje de Home Ass
 
 **`update_before_add` es crítico para la entidad de alarma.** Se crea antes de que el panel envíe ningún dato, y `VisonicAlarm.async_update` es quien fija su `device_info` y su estado; sin esa marca la entidad aparece sin dispositivo y sin estado. `tests/ha/test_alarm_entity_creation.py` lo fija.
 
+**Nunca limpiar los registros por patrón de nombre, y nunca antes de que existan los datos del panel.** El eliminado `cleanup_stale_entities` borraba toda entidad que casara con un regex al principio del alta, sin comparar contra lo que la integración ofrece; ampliar el patrón habría borrado todas las entidades de zona en cada arranque, y con ellas las personalizaciones del registro. La única limpieza admitida es `core.registry.rationalise_panel_devices`, que se ejecuta en `STARTUP_SUCCESS` con las listas vivas de sensores e interruptores. `tests/ha/test_no_registry_cleanup.py` lo protege.
+
 ## Problemas conocidos (sin corregir en `1.1.6`)
 
 Se detectaron al auditar el camino de recepción y quedan documentados aquí para no perderlos. La severidad refleja el
@@ -203,7 +205,6 @@ impacto en estabilidad o funcionalidad.
 | Severidad | Problema | Ubicación |
 | --- | --- | --- |
 | Alta | `reset_vars()` asigna variables del secuenciador sin `nonlocal`, así que el estado no se reinicia realmente | [`protocol/visonic.py`](https://github.com/ShaneGooseman/visonic/blob/master/custom_components/visonic/protocol/visonic.py) `reset_vars` |
-| Alta | `cleanup_stale_entities` usa un patrón que ningún `entity_id` real cumple, así que nunca elimina nada | [`__init__.py`](https://github.com/ShaneGooseman/visonic/blob/master/custom_components/visonic/__init__.py) |
 | Media | El despatcher sondea cada 10 ms mientras espera respuesta (hasta 10 s por intercambio) | [`protocol/visonic.py`](https://github.com/ShaneGooseman/visonic/blob/master/custom_components/visonic/protocol/visonic.py) `_despatcher` |
 | Media | El panel de alarma reconstruye todo su diccionario de estado (`merge` + `deepcopy`) en cada evento, con refresco forzado | [`alarm_control_panel.py`](https://github.com/ShaneGooseman/visonic/blob/master/custom_components/visonic/alarm_control_panel.py) `async_update` |
 | Baja | `serialx` no está fijado en `manifest.json`; aún no se ha verificado la versión que trae HA 2026.5.1 | [`manifest.json`](https://github.com/ShaneGooseman/visonic/blob/master/custom_components/visonic/manifest.json) |

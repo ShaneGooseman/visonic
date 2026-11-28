@@ -194,6 +194,8 @@ The golden harness covers the protocol layer, and `tests/ha` covers the Home Ass
 
 **`update_before_add` is load bearing for the alarm entity.** It is created before the panel sends any data, and `VisonicAlarm.async_update` is what sets its `device_info` and its state; dropping the flag makes the entity appear with no device and no state. `tests/ha/test_alarm_entity_creation.py` pins it.
 
+**Never clean the registries by name pattern, and never before the panel data exists.** The removed `cleanup_stale_entities` deleted every entity matching a regex at the start of the set-up, with no comparison against what the integration provides; widening the pattern would have wiped every zone entity on each start-up and the registry customisations with it. The only supported clean-up is `core.registry.rationalise_panel_devices`, which runs on `STARTUP_SUCCESS` against the live sensor and switch lists. `tests/ha/test_no_registry_cleanup.py` guards it.
+
 ## Known issues (not fixed as of `1.1.6`)
 
 These were found while auditing the receive path and are documented here so they are not lost. Severities reflect
@@ -202,7 +204,6 @@ impact on stability or functionality.
 | Severity | Issue | Location |
 | --- | --- | --- |
 | High | `reset_vars()` assigns to sequencer variables without `nonlocal`, so the sequencer state is not actually reset | [`protocol/visonic.py`](https://github.com/ShaneGooseman/visonic/blob/master/custom_components/visonic/protocol/visonic.py) `reset_vars` |
-| High | `cleanup_stale_entities` matches a pattern that real entity IDs never satisfy, so it never removes anything | [`__init__.py`](https://github.com/ShaneGooseman/visonic/blob/master/custom_components/visonic/__init__.py) |
 | Medium | The dispatcher polls every 10 ms while waiting for a response (up to 10 s per exchange) | [`protocol/visonic.py`](https://github.com/ShaneGooseman/visonic/blob/master/custom_components/visonic/protocol/visonic.py) `_despatcher` |
 | Medium | The alarm panel rebuilds its whole status dictionary (`merge` + `deepcopy`) on every event, with forced state refresh | [`alarm_control_panel.py`](https://github.com/ShaneGooseman/visonic/blob/master/custom_components/visonic/alarm_control_panel.py) `async_update` |
 | Low | `serialx` is not pinned in `manifest.json`; the version shipped with HA 2026.5.1 has not been verified for pinning yet | [`manifest.json`](https://github.com/ShaneGooseman/visonic/blob/master/custom_components/visonic/manifest.json) |

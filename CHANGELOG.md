@@ -6,6 +6,32 @@ y el versionado [SemVer](https://semver.org/lang/es/).
 All notable changes to this fork. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)
 and [SemVer](https://semver.org/).
 
+## [Unreleased]
+
+### Español
+
+#### Retirado
+
+- **`cleanup_stale_entities` (código muerto con forma peligrosa).** Se ejecutaba al **principio** de `async_setup_entry` y borraba **toda** entidad cuyo `entity_id` casara con `visonic_[zsx]\d\d`, sin comparar contra las entidades que la integración realmente ofrece. El patrón no casa con ningún `entity_id` que genere el código actual (`visonic_z01_zone`, `visonic_z01_tamper`, `visonic_x01_switch`, …), así que era inerte; pero ampliarlo —el "arreglo obvio"— habría borrado **todas las entidades de zona en cada arranque**, antes de que el panel enviara datos, perdiendo las personalizaciones del registro: `entity_id` renombrados, áreas y estado habilitado/deshabilitado.
+  
+  La limpieza segura ya existe y no se toca: `core.registry.rationalise_panel_devices`, que el cliente invoca en `STARTUP_SUCCESS` **con las listas vivas** de sensores e interruptores y solo elimina lo que el panel ya no reporta.
+
+#### Añadido
+
+- **`tests/ha/test_no_registry_cleanup.py`** (2 pruebas): registra entidades con los IDs del patrón antiguo y con los actuales, ejecuta el alta y comprueba que **ninguna se elimina**. Impide que vuelva un borrado incondicional por nombre.
+
+### English
+
+#### Removed
+
+- **`cleanup_stale_entities` (dead code with a dangerous shape).** It ran at the **start** of `async_setup_entry` and deleted **every** entity whose `entity_id` matched `visonic_[zsx]\d\d`, with no comparison against the entities the integration actually provides. The pattern does not match any `entity_id` the current code generates (`visonic_z01_zone`, `visonic_z01_tamper`, `visonic_x01_switch`, …), so it was inert; but widening it — the obvious "fix" — would have deleted **every zone entity on each start-up**, before the panel sent any data, losing the registry customisations: renamed entity_ids, areas and enabled state.
+  
+  The safe clean-up already exists and is untouched: `core.registry.rationalise_panel_devices`, called by the client on `STARTUP_SUCCESS` **with the live lists** of sensors and switches, removing only what the panel no longer reports.
+
+#### Added
+
+- **`tests/ha/test_no_registry_cleanup.py`** (2 tests): registers entities with both the legacy-pattern ids and the current ones, runs the set-up and asserts **none is removed**. It stops an unconditional name-pattern clean-up from coming back.
+
 ## [1.1.6] - 2026-11-28
 
 Soporte de particiones rehecho sobre la base que funciona (1.1.3) y con la prueba de regresión que faltaba.
