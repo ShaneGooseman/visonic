@@ -371,7 +371,14 @@ class VisonicSchema:
                 self.options[key] = options[key]
 
     def getConfig(self) -> dict:
+        """Return the default configuration as a plain dict keyed by setting name.
+
+        ``self.options`` is keyed by the voluptuous markers, and ``str()`` on a marker
+        returns the setting name itself (``str(vol.Optional("host")) == "host"``), so the
+        comprehension below produces the real configuration keys. It used to look like it
+        produced ``"Optional('host', ...)"`` keys, which would have polluted the data of
+        the entries created by discovery; it does not, and this has been verified.
+        """
         dc = deepcopy(self.options)
-        # The key in dc is not a text string, it is a vol.Required / vol.Optional structure
         return {str(k): v for k, v in dc.items()}
 

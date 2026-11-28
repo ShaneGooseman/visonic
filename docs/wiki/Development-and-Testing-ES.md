@@ -199,6 +199,8 @@ El arnés cubre la capa de protocolo y `tests/ha` cubre el andamiaje de Home Ass
 
 ## Problemas conocidos (sin corregir en `1.1.6`)
 
+`VisonicSchema.getConfig()` figuraba aquí como generador de claves basura en las entradas creadas por discovery. **Se comprobó que no es así**: `str()` de un marcador de voluptuous devuelve el nombre del ajuste (`str(vol.Optional("host")) == "host"`), así que las 35 claves que devuelve son las reales de configuración. En su lugar se ha corregido el comentario engañoso del código.
+
 Se detectaron al auditar el camino de recepción y quedan documentados aquí para no perderlos. La severidad refleja el
 impacto en estabilidad o funcionalidad.
 
@@ -208,7 +210,6 @@ impacto en estabilidad o funcionalidad.
 | Media | El despatcher sondea cada 10 ms mientras espera respuesta (hasta 10 s por intercambio) | [`protocol/visonic.py`](https://github.com/ShaneGooseman/visonic/blob/master/custom_components/visonic/protocol/visonic.py) `_despatcher` |
 | Media | El panel de alarma reconstruye todo su diccionario de estado (`merge` + `deepcopy`) en cada evento, con refresco forzado | [`alarm_control_panel.py`](https://github.com/ShaneGooseman/visonic/blob/master/custom_components/visonic/alarm_control_panel.py) `async_update` |
 | Baja | `serialx` no está fijado en `manifest.json`; aún no se ha verificado la versión que trae HA 2026.5.1 | [`manifest.json`](https://github.com/ShaneGooseman/visonic/blob/master/custom_components/visonic/manifest.json) |
-| Media | `VisonicSchema.getConfig()` devuelve `str()` de los marcadores de voluptuous, así que las entradas creadas por zeroconf arrastran claves basura | [`core/schema.py`](https://github.com/ShaneGooseman/visonic/blob/master/custom_components/visonic/core/schema.py) |
 | Baja | `examples/` (1,8 kLOC) se distribuye dentro del directorio de la integración | [`examples/`](https://github.com/ShaneGooseman/visonic/tree/master/custom_components/visonic/examples) |
 | Baja | Argumentos por defecto mutables (`partitions={1,2,3}`, `d={}`) | varios módulos |
 

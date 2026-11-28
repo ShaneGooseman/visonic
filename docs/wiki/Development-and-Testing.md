@@ -198,6 +198,8 @@ The golden harness covers the protocol layer, and `tests/ha` covers the Home Ass
 
 ## Known issues (not fixed as of `1.1.6`)
 
+`VisonicSchema.getConfig()` was listed here as producing junk keys for the entries created by discovery. **It was verified not to be the case**: `str()` of a voluptuous marker returns the setting name (`str(vol.Optional("host")) == "host"`), so the 35 keys it returns are the real configuration keys. The misleading comment in the code has been corrected instead.
+
 These were found while auditing the receive path and are documented here so they are not lost. Severities reflect
 impact on stability or functionality.
 
@@ -207,7 +209,6 @@ impact on stability or functionality.
 | Medium | The dispatcher polls every 10 ms while waiting for a response (up to 10 s per exchange) | [`protocol/visonic.py`](https://github.com/ShaneGooseman/visonic/blob/master/custom_components/visonic/protocol/visonic.py) `_despatcher` |
 | Medium | The alarm panel rebuilds its whole status dictionary (`merge` + `deepcopy`) on every event, with forced state refresh | [`alarm_control_panel.py`](https://github.com/ShaneGooseman/visonic/blob/master/custom_components/visonic/alarm_control_panel.py) `async_update` |
 | Low | `serialx` is not pinned in `manifest.json`; the version shipped with HA 2026.5.1 has not been verified for pinning yet | [`manifest.json`](https://github.com/ShaneGooseman/visonic/blob/master/custom_components/visonic/manifest.json) |
-| Medium | `VisonicSchema.getConfig()` returns `str()` of the voluptuous markers, so zeroconf-created entries carry junk keys | [`core/schema.py`](https://github.com/ShaneGooseman/visonic/blob/master/custom_components/visonic/core/schema.py) |
 | Low | `examples/` (1.8 kLOC) ships inside the integration directory | [`examples/`](https://github.com/ShaneGooseman/visonic/tree/master/custom_components/visonic/examples) |
 | Low | Mutable default arguments (`partitions={1,2,3}`, `d={}`) | several modules |
 
