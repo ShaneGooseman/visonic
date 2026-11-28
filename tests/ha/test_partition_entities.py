@@ -125,8 +125,13 @@ async def test_repeated_dispatch_does_not_duplicate_entities(hass):
     assert len(set(unique_ids)) == len(unique_ids)
 
 
-async def test_a_partition_discovered_later_is_added_once(hass):
-    """Partitions are read on every dispatch, so a late one is still honoured."""
+async def test_partitions_discovered_later_are_created(hass):
+    """Partitions are read on every dispatch, so a late one is still honoured.
+
+    With a single partition the panel needs no per-partition entity. When a second
+    one is reported later, both get their own entity: the first one did not have one
+    yet.
+    """
     client = _fake_client({1})
     entry = _entry()
     recorder = await _setup_platform(hass, entry, client)
@@ -141,8 +146,13 @@ async def test_a_partition_discovered_later_is_added_once(hass):
     async_dispatcher_send(hass, _signal(entry), False)
     await hass.async_block_till_done()
 
-    assert len(recorder.added) == 2
-    assert sorted(entry.runtime_data.partition_entities) == [2]
+    assert len(recorder.added) == 3  # main + partition 1 + partition 2
+    assert sorted(entry.runtime_data.partition_entities) == [1, 2]
+
+    # And a further dispatch adds nothing.
+    async_dispatcher_send(hass, _signal(entry), False)
+    await hass.async_block_till_done()
+    assert len(recorder.added) == 3
 
 
 async def test_partition_zero_is_never_used_for_an_entity(hass):
