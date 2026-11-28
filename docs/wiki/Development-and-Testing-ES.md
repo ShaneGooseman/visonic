@@ -35,7 +35,7 @@ python scripts/quality_gate.py               # Ruff + Mypy contra la línea base
 | Verja | Línea base | Notas |
 | --- | --- | --- |
 | `unittest` | **55 tests, todos en verde** | 32 funcionales + 6 de tramas doradas + 4 de dependencias del manifiesto + 7 de resolución de entidades + 6 de guardas del decodificador |
-| `Home Assistant tests` | **14 tests en dos versiones** | matriz `2026.5.1` / `2026.10.4`, más un smoke test de importación en `2026.11.3` |
+| `Home Assistant tests` | **7 tests en dos versiones** | matriz `2026.5.1` / `2026.10.4`, más un smoke test de importación en `2026.11.3` |
 | `ruff` (`E9`, `F`, `B`, `I`) | 263 hallazgos | Repositorio completo; conjunto de reglas fijado en `pyproject.toml`, `examples/` excluido |
 | `mypy` | 367 errores en 13 ficheros | Dominan `protocol/visonic.py` y `core/client.py` |
 | Tier de tolerancia cero | **0 hallazgos** | `E9`, `F63`, `F7`, `F82`, `F821`: errores de sintaxis y nombres indefinidos |
@@ -122,7 +122,6 @@ seguridad:
 | --- | --- |
 | `tests/ha/test_config_flow.py` | formulario inicial, paso Ethernet con la sonda de conexión simulada (éxito y rechazo) y un número de panel duplicado que aborta con `already_configured` |
 | `tests/ha/test_setup_entry.py` | ciclo de vida de la entrada: número de panel ausente o duplicado termina en `SETUP_ERROR` con el motivo en `entry.reason`, más la regla de coincidencia de `findClient` |
-| `tests/ha/test_partition_entities.py` | una entidad de alarma por partición: creación idempotente, independencia del orden, partición descubierta más tarde y liberación de la traza al descargar |
 
 Para ejecutarlas (Linux/macOS):
 
@@ -192,7 +191,7 @@ el CRC que solo servía para logs cuando un PDU falla.
 3. Repetir los tests. Si un snapshot difiere y el cambio no debía alterar el comportamiento, **revertir**.
 4. Repetir el banco y anotar la diferencia en el pull request.
 
-## Problemas conocidos (sin corregir en `1.1.4`)
+## Problemas conocidos (sin corregir en `1.1.5`)
 
 Se detectaron al auditar el camino de recepción y quedan documentados aquí para no perderlos. La severidad refleja el
 impacto en estabilidad o funcionalidad.

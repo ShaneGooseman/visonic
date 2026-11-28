@@ -7,7 +7,29 @@ Este fork se versiona de forma independiente del proyecto original. La versión 
 - Historial canónico de cambios: [`CHANGELOG.md`](https://github.com/ShaneGooseman/visonic/blob/master/CHANGELOG.md)
 - Todas las releases: [Releases](https://github.com/ShaneGooseman/visonic/releases)
 
+## `1.1.5` — 2026-11-28
+
+Release: [`v1.1.5`](https://github.com/ShaneGooseman/visonic/releases/tag/v1.1.5)
+
+**Retira la `1.1.4`.** Esa versión rompió la creación de entidades en una instalación real: el estado de la alarma
+desapareció y las zonas se mostraron sin su nombre de dispositivo ni su estado. Volver a `1.1.3` lo arreglaba.
+
+El código de la integración es **idéntico al de `1.1.3`** — verificado con `git diff v1.1.3 -- custom_components/`,
+que solo muestra las cadenas de versión y la corrección de la cola de envío.
+
+### Retirado
+- **Entidades de alarma por partición (el cambio de `1.1.4`):** se restaura el código de `1.1.3`. La reescritura introducía dos diferencias de comportamiento que ninguna prueba cubría contra un panel real: se llamaba a `resetPartition(0)` antes de añadir la entidad principal en lugar de después, y se dejaba de pasar `update_before_add=True`, así que `async_update()` —que establece el estado de la entidad y su `device_info`— ya no se ejecutaba antes del primer volcado de estado. Ninguna está confirmada como causa raíz; se retiran ambas y el trabajo se rehará con evidencia del registro de arranque.
+
+### Corregido
+- **La cola de envío se rellena de forma síncrona** (`_add_message_to_send_queue`). `loop.call_soon_threadsafe` difería el mensaje a la iteración siguiente mientras que `_reset_global_variables()` sustituye el objeto de la cola, así que un mensaje podía aterrizar en una cola ya reemplazada y no llegar nunca al cable. El sondeo de puente `E1 01 00 43` del estado `LookForPowerlinkBridge` se perdía así. Además hacía que `setPanelBaud` informara de éxito antes de enviar y ocultaba los mensajes pendientes a la deduplicación de `find()`.
+
+### Añadido
+- **Arnés del secuenciador** (`tests/test_sequencer_golden.py`) con reloj falso y sleeps virtuales, y **`tests/test_send_queue.py`** (3 pruebas).
+
 ## `1.1.4` — 2026-11-28
+
+> **⚠️ Retirada:** esta release rompió la creación de entidades en una instalación real (estado de la alarma perdido,
+> zonas sin nombre de dispositivo ni estado). Usa `1.1.3` o `1.1.5`. Las notas se conservan como registro.
 
 Release: [`v1.1.4`](https://github.com/ShaneGooseman/visonic/releases/tag/v1.1.4)
 

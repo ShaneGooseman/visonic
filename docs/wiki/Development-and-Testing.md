@@ -35,7 +35,7 @@ python scripts/quality_gate.py               # Ruff + Mypy against the recorded 
 | Gate | Baseline | Notes |
 | --- | --- | --- |
 | `unittest` | **55 tests, all passing** | 32 functional + 6 golden-frame + 4 manifest dependency + 7 entity resolution + 6 decoder guards |
-| `Home Assistant tests` | **14 tests on two versions** | matrix `2026.5.1` / `2026.10.4`, plus an import smoke test on `2026.11.3` |
+| `Home Assistant tests` | **7 tests on two versions** | matrix `2026.5.1` / `2026.10.4`, plus an import smoke test on `2026.11.3` |
 | `ruff` (`E9`, `F`, `B`, `I`) | 263 findings | Whole repository; rule set pinned in `pyproject.toml`, `examples/` excluded |
 | `mypy` | 367 errors in 13 files | `protocol/visonic.py` and `core/client.py` dominate |
 | Zero-tolerance tier | **0 findings** | `E9`, `F63`, `F7`, `F82`, `F821`: syntax errors and undefined names |
@@ -121,7 +121,6 @@ the change is behaviour preserving.
 | --- | --- |
 | `tests/ha/test_config_flow.py` | first form, ethernet step with the connection probe stubbed (success and refusal) and a duplicate panel number aborting with `already_configured` |
 | `tests/ha/test_setup_entry.py` | config entry lifecycle: a missing or duplicate panel number ends in `SETUP_ERROR` with the message in `entry.reason`, plus the `findClient` matching rule |
-| `tests/ha/test_partition_entities.py` | one alarm entity per partition: idempotent creation, order independence, a partition discovered later and the tracking being released on unload |
 
 To run them (Linux/macOS):
 
@@ -191,7 +190,7 @@ skipping the log-only checksum calculation on a failed PDU.
 3. Re-run the tests. If a golden snapshot differs and the change was not meant to alter behaviour, **revert**.
 4. Re-run the benchmark and record the delta in the pull request.
 
-## Known issues (not fixed as of `1.1.4`)
+## Known issues (not fixed as of `1.1.5`)
 
 These were found while auditing the receive path and are documented here so they are not lost. Severities reflect
 impact on stability or functionality.

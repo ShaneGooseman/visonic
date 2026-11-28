@@ -7,7 +7,29 @@ This fork is versioned independently from the upstream project. The version that
 - Canonical change history: [`CHANGELOG.md`](https://github.com/ShaneGooseman/visonic/blob/master/CHANGELOG.md)
 - All releases: [Releases](https://github.com/ShaneGooseman/visonic/releases)
 
+## `1.1.5` — 2026-11-28
+
+Release: [`v1.1.5`](https://github.com/ShaneGooseman/visonic/releases/tag/v1.1.5)
+
+**Withdraws `1.1.4`.** That version broke entity creation on a real installation: the alarm state disappeared and the
+zones were shown without their device name or their state. Rolling back to `1.1.3` fixed it.
+
+The integration code is **identical to `1.1.3`** - verified with `git diff v1.1.3 -- custom_components/`, which only
+shows the version strings and the send queue fix below.
+
+### Reverted
+- **Per-partition alarm entities (the `1.1.4` change):** the `1.1.3` code is restored. The rewrite introduced two behaviour differences that no test covered against a real panel: `resetPartition(0)` was called before adding the main entity instead of afterwards, and `update_before_add=True` was dropped so `async_update()` - which sets the entity state and its `device_info` - no longer ran before the first state write. Neither is confirmed as the root cause; both are removed and the work will be redone with evidence from a start-up log.
+
+### Fixed
+- **The send queue is filled synchronously** (`_add_message_to_send_queue`). `loop.call_soon_threadsafe` deferred the item to the next loop iteration while `_reset_global_variables()` replaces the queue object, so a message could land in an already replaced queue and never reach the wire. The `E1 01 00 43` bridge probe of the `LookForPowerlinkBridge` state was lost this way. It also made `setPanelBaud` report success before sending and hid pending messages from the `find()` deduplication.
+
+### Added
+- **Sequencer golden-frame harness** (`tests/test_sequencer_golden.py`) with a fake clock and virtual sleeps, and **`tests/test_send_queue.py`** (3 tests).
+
 ## `1.1.4` — 2026-11-28
+
+> **⚠️ Withdrawn:** this release broke entity creation on a real installation (alarm state gone, zones without their
+> device name or state). Use `1.1.3` or `1.1.5` instead. The release notes are kept for the record.
 
 Release: [`v1.1.4`](https://github.com/ShaneGooseman/visonic/releases/tag/v1.1.4)
 

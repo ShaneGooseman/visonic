@@ -6,49 +6,69 @@ y el versionado [SemVer](https://semver.org/lang/es/).
 All notable changes to this fork. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)
 and [SemVer](https://semver.org/).
 
-## [Unreleased]
+## [1.1.5] - 2026-11-28
+
+**Retira el cambio de 1.1.4.** Esa versión rompió la creación de entidades en una instalación real: el estado de la
+alarma desapareció y las zonas se mostraron sin su nombre de dispositivo ni su estado. Volver a 1.1.3 lo arreglaba.
+
+El código de la integración queda **idéntico al de 1.1.3** (verificado con `git diff v1.1.3 -- custom_components/`) y se
+mantiene únicamente la corrección de la cola de envío, que es independiente y está cubierta por pruebas.
 
 ### Español
 
+#### Retirado
+
+- **Entidades de alarma por partición (el cambio de 1.1.4):** se restaura el código de 1.1.3. La reescritura de `async_add_alarm` introducía dos diferencias de comportamiento que no estaban cubiertas por ninguna prueba contra un panel real:
+  - llamaba a `resetPartition(0)` **antes** de añadir la entidad principal, en lugar de después (en 1.1.3 la entidad se añade con `partition=None` y el cambio a la partición agregada ocurre en un despacho posterior);
+  - dejaba de pasar `update_before_add=True` al dar de alta las entidades, así que `async_update()` ya no se ejecuta antes del primer volcado de estado. `VisonicAlarm.async_update` es quien establece el estado y el `device_info` de la entidad.
+
+  Ninguna de las dos está confirmada como causa raíz; se retiran ambas y se rehará el trabajo con evidencia.
+
 #### Corregido
 
-- **La cola de envío se rellena ahora de forma síncrona** (`_add_message_to_send_queue`). Usaba `loop.call_soon_threadsafe` desde dentro del propio bucle de eventos, de modo que el mensaje no estaba en la cola hasta la iteración siguiente. Consecuencias que se corrigen:
-  - **Pérdida real de mensajes:** `_reset_global_variables()` **sustituye el objeto de la cola**, así que un mensaje encolado de forma diferida podía aterrizar en una cola ya reemplazada y no llegar nunca al cable. En concreto, el sondeo `E1 01 00 43` del estado `LookForPowerlinkBridge` —el que detecta el puente `visonic_proxy`— no se enviaba. Ahora sí se envía.
-  - **`setPanelBaud` informaba de éxito antes de enviar:** comprobaba la cola justo después de encolar, la veía vacía y devolvía `SUCCESS` sin esperar, de modo que el cambio de baud podía aplicarse con el panel aún sin avisar.
-  - La deduplicación de `find()` no veía los mensajes pendientes de encolar.
-  - Se paga una escritura de despertar menos por mensaje.
-- **Argumento por defecto mutable** en `_add_message_to_send_queue` (`options: list = []`), que ahora es `None`.
+- **La cola de envío se rellena de forma síncrona** (`_add_message_to_send_queue`). Usaba `loop.call_soon_threadsafe` desde dentro del propio bucle de eventos, así que el mensaje aparecía en la cola en la iteración siguiente. Consecuencias: `_reset_global_variables()` **sustituye el objeto de la cola**, por lo que un mensaje encolado de forma diferida podía aterrizar en una cola ya reemplazada y no llegar nunca al cable (el sondeo `E1 01 00 43` del estado `LookForPowerlinkBridge`, que detecta el puente `visonic_proxy`, no se enviaba); `setPanelBaud` comprobaba la cola justo después de encolar, la veía vacía y devolvía `SUCCESS` sin esperar; y la deduplicación de `find()` no veía los pendientes.
+- **Argumento por defecto mutable** en `_add_message_to_send_queue` (`options: list = []` → `None`).
 
 #### Añadido
 
-- **Arnés de tramas doradas para el secuenciador** (`tests/test_sequencer_golden.py`): reloj falso que solo avanza con los `sleep` que pide el propio código y `asyncio.sleep` sustituido por salto virtual, de modo que una hora virtual cuesta milisegundos y la ejecución es reproducible. Bloquea la conversación con el panel (frames en orden), los eventos, el problema reportado y el estado final.
-- **`tests/test_send_queue.py`** (3 pruebas): el mensaje está en la cola sin ceder el control, el orden por prioridad y que `setPanelBaud` solo devuelve éxito cuando el frame ya se ha escrito.
+- **Arnés de tramas doradas para el secuenciador** (`tests/test_sequencer_golden.py`): reloj falso que solo avanza con los `sleep` que pide el código y `asyncio.sleep` sustituido por salto virtual, de modo que una hora virtual cuesta milisegundos. Bloquea la conversación con el panel, los eventos, el problema reportado y el estado final.
+- **`tests/test_send_queue.py`** (3 pruebas).
 
 #### Notas
 
-- Ambas baterías se comprobaron por sabotaje: reintroduciendo `call_soon_threadsafe` fallan 4 pruebas y la aserción del sondeo del puente muestra la lista de frames sin el `E1`.
-- `reset_vars()` sin `nonlocal` sigue pendiente: el arnés del secuenciador ya existe, pero ese cambio altera la máquina de estados y necesita un escenario con un panel que responda antes de tocarlo.
+- Ambas baterías se verificaron por sabotaje: reintroduciendo `call_soon_threadsafe` fallan 4 pruebas.
+- **Pendiente:** la causa raíz de la rotura de 1.1.4 no está identificada. Para retomar el trabajo de particiones hace falta el registro de arranque de una instalación con varias particiones (las líneas `[VisonicAlarm] Setting ...`, `[async_setup_entry] adding ...` y el conjunto de particiones que reporta el panel), y repetirlo contra un panel real antes de publicar.
 
 ### English
 
+**Withdraws the 1.1.4 change.** That version broke entity creation on a real installation: the alarm state disappeared
+and the zones were shown without their device name or their state. Going back to 1.1.3 fixed it.
+
+The integration code is **identical to 1.1.3** (verified with `git diff v1.1.3 -- custom_components/`) and only the send
+queue fix is kept, which is independent and covered by tests.
+
+#### Reverted
+
+- **Per-partition alarm entities (the 1.1.4 change):** the 1.1.3 code is restored. The `async_add_alarm` rewrite introduced two behaviour differences that no test covered against a real panel:
+  - it called `resetPartition(0)` **before** adding the main entity instead of afterwards (in 1.1.3 the entity is added with `partition=None` and the switch to the aggregate partition happens on a later dispatch);
+  - it stopped passing `update_before_add=True`, so `async_update()` no longer runs before the first state write. `VisonicAlarm.async_update` is what sets the entity state and its `device_info`.
+
+  Neither is confirmed as the root cause; both are removed and the work will be redone with evidence.
+
 #### Fixed
 
-- **The send queue is now filled synchronously** (`_add_message_to_send_queue`). It used `loop.call_soon_threadsafe` from inside the event loop itself, so the message only reached the queue on the next iteration. Consequences fixed:
-  - **A real message loss:** `_reset_global_variables()` **replaces the queue object**, so a deferred message could land in an already replaced queue and never reach the wire. In particular the `E1 01 00 43` probe of the `LookForPowerlinkBridge` state - the one that detects the `visonic_proxy` bridge - was never sent. It is now.
-  - **`setPanelBaud` reported success before sending:** it checked the queue right after enqueueing, saw it empty and returned `SUCCESS` without waiting, so the baud change could be applied before the panel had been told.
-  - The `find()` deduplication could not see messages that were waiting to be queued.
-  - One wakeup write per message is saved.
-- **Mutable default argument** in `_add_message_to_send_queue` (`options: list = []`), now `None`.
+- **The send queue is filled synchronously** (`_add_message_to_send_queue`). It used `loop.call_soon_threadsafe` from inside the event loop, so the message only reached the queue on the next iteration. Consequences: `_reset_global_variables()` **replaces the queue object**, so a deferred message could land in an already replaced queue and never reach the wire (the `E1 01 00 43` probe of the `LookForPowerlinkBridge` state, which detects the `visonic_proxy` bridge, was never sent); `setPanelBaud` checked the queue right after enqueueing, saw it empty and returned `SUCCESS` without waiting; and the `find()` deduplication could not see pending messages.
+- **Mutable default argument** in `_add_message_to_send_queue` (`options: list = []` → `None`).
 
 #### Added
 
-- **Golden-frame harness for the sequencer** (`tests/test_sequencer_golden.py`): a fake clock that only advances with the sleeps the code itself asks for, and `asyncio.sleep` replaced by a virtual jump, so a virtual hour costs milliseconds and the run is reproducible. It locks the conversation with the panel (frames in order), the events, the reported problem and the final state.
-- **`tests/test_send_queue.py`** (3 tests): the message is queued without yielding, priority ordering, and `setPanelBaud` only succeeding once the frame has been written.
+- **Golden-frame harness for the sequencer** (`tests/test_sequencer_golden.py`): a fake clock that only advances with the sleeps the code asks for and `asyncio.sleep` replaced by a virtual jump, so a virtual hour costs milliseconds. It locks the conversation with the panel, the events, the reported problem and the final state.
+- **`tests/test_send_queue.py`** (3 tests).
 
 #### Notes
 
-- Both suites were verified by sabotage: restoring `call_soon_threadsafe` makes 4 tests fail, and the bridge probe assertion prints the frame list without the `E1`.
-- `reset_vars()` without `nonlocal` is still pending: the sequencer harness now exists, but that change alters the state machine and needs a scenario with a panel that answers before it can be touched.
+- Both suites were verified by sabotage: restoring `call_soon_threadsafe` makes 4 tests fail.
+- **Pending:** the root cause of the 1.1.4 breakage is not identified. Resuming the partition work needs the start-up log of an installation with several partitions (the `[VisonicAlarm] Setting ...` and `[async_setup_entry] adding ...` lines and the partition set the panel reports), and it has to be repeated against a real panel before publishing.
 
 ## [1.1.4] - 2026-11-28
 

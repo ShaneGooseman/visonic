@@ -57,48 +57,26 @@ async def async_setup_entry(
 
     @callback
     def async_add_alarm(main_one : bool = False) -> None:
-        """Add the main alarm entity and one entity per partition.
+        """Add Visonic Alarm Panel."""
+        entities: list[Entity] = []
+        client: VisonicClient = entry.runtime_data.client
 
-        Idempotent and order independent:
+        p = client.getPartitionsInUse()
 
-        * the main entity can be requested before or after the partitions are known;
-        * a repeated dispatcher call reuses the tracked entities instead of adding a
-          second one with the same ``unique_id``;
-        * a request for the partitions before the main entity exists is ignored (it
-          is evaluated again as soon as the main entity is created) instead of
-          silently dropping the partitions.
-        """
-        runtime = entry.runtime_data
-        client: VisonicClient = runtime.client
-        new_entities: list[Entity] = []
-
-        if runtime.alarm_entity is None:
-            if not main_one:
-                _LOGGER.debug(
-                    "[async_setup_entry] partition entities requested before the main entity exists, deferring"
-                )
-                return
-            runtime.alarm_entity = VisonicAlarm(hass = hass, client = client, partition = None)
-            new_entities.append(runtime.alarm_entity)
+        if main_one and entry.runtime_data.alarm_entity is None: #  or p is None or (p is not None and len(p) == 1):
+            entry.runtime_data.alarm_entity = VisonicAlarm(hass = hass, client = client, partition = None)
+            entities.append(entry.runtime_data.alarm_entity)
             _LOGGER.debug(f"[async_setup_entry] adding main entity for panel {client.getPanelID()}")
+        elif entry.runtime_data.alarm_entity is not None and p is not None and len(p) > 1:
+            _LOGGER.debug(f"[async_setup_entry] updating main alarm control panel entity for partition set {p}")
+            entry.runtime_data.alarm_entity.resetPartition(0)
+            for i in p:
+                if i != 0:
+                    entities.append(VisonicAlarm(hass = hass, client = client, partition = i))
+            _LOGGER.debug(f"[async_setup_entry] adding alarm control panel entities for partition set {p}")
 
-        partitions = client.getPartitionsInUse()
-        if partitions is not None and len(partitions) > 1:
-            # A panel with several partitions gets an aggregate entity plus one per
-            # partition. resetPartition is idempotent, so calling it again is safe.
-            runtime.alarm_entity.resetPartition(0)
-            for partition in sorted(partitions):
-                if partition == 0 or partition in runtime.partition_entities:
-                    continue
-                entity = VisonicAlarm(hass = hass, client = client, partition = partition)
-                runtime.partition_entities[partition] = entity
-                new_entities.append(entity)
-                _LOGGER.debug(
-                    f"[async_setup_entry] adding alarm control panel entity for partition {partition} of {partitions}"
-                )
-
-        if new_entities:
-            async_add_entities(new_entities)
+        if len(entities) > 0:
+            async_add_entities(entities, True)
 
     entry.runtime_data.dispatchers[ALARM_PANEL_DOMAIN] = async_dispatcher_connect(hass, f"{DOMAIN}_{entry.entry_id}_add_{ALARM_PANEL_DOMAIN}", async_add_alarm )
     #_LOGGER.debug("[async_setup_entry] exit")
