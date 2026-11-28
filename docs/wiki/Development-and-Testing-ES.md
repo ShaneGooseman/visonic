@@ -197,7 +197,7 @@ El arnés cubre la capa de protocolo y `tests/ha` cubre el andamiaje de Home Ass
 
 **Nunca limpiar los registros por patrón de nombre, y nunca antes de que existan los datos del panel.** El eliminado `cleanup_stale_entities` borraba toda entidad que casara con un regex al principio del alta, sin comparar contra lo que la integración ofrece; ampliar el patrón habría borrado todas las entidades de zona en cada arranque, y con ellas las personalizaciones del registro. La única limpieza admitida es `core.registry.rationalise_panel_devices`, que se ejecuta en `STARTUP_SUCCESS` con las listas vivas de sensores e interruptores. `tests/ha/test_no_registry_cleanup.py` lo protege.
 
-## Problemas conocidos (sin corregir en `1.1.6`)
+## Problemas conocidos (sin corregir en `1.1.7`)
 
 **Política de dependencias (`serialx`):** deliberadamente **sin fijar**. Home Assistant instala los requisitos de las integraciones personalizadas aplicando su propio `package_constraints.txt`, y fija `serialx` por versión (HA 2026.5.1 trae `1.7.1`; las versiones nuevas traen otras). Un pin exacto en `manifest.json` fuera de ese rango hace fallar la instalación del requisito: rompe la integración en lugar de protegerla. La capa de protocolo no lo usa; solo lo necesita el transporte serie, y el smoke test de importación se ejecuta contra `2026.5.1` y `2026.11.3`.
 

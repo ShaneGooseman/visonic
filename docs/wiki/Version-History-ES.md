@@ -7,6 +7,30 @@ Este fork se versiona de forma independiente del proyecto original. La versión 
 - Historial canónico de cambios: [`CHANGELOG.md`](https://github.com/ShaneGooseman/visonic/blob/master/CHANGELOG.md)
 - Todas las releases: [Releases](https://github.com/ShaneGooseman/visonic/releases)
 
+## `1.1.7` — 2026-11-29
+
+Release: [`v1.1.7`](https://github.com/ShaneGooseman/visonic/releases/tag/v1.1.7)
+
+Limpieza de deuda: código muerto retirado, argumentos mutables eliminados y los prototipos fuera del directorio de la
+integración. **El comportamiento no cambia**: los snapshots dorados del protocolo y del secuenciador son idénticos antes
+y después.
+
+### Retirado
+- **`cleanup_stale_entities`**: borraba toda entidad cuyo `entity_id` casara con `visonic_[zsx]\d\d`, sin comparar contra lo que la integración ofrece y al principio del alta. El patrón no casa con nada de lo que genera el código actual, así que era inerte, pero ampliarlo habría borrado todas las entidades de zona en cada arranque. La limpieza segura (`core.registry.rationalise_panel_devices`, en `STARTUP_SUCCESS` con las listas vivas) no se toca.
+
+### Cambiado
+- **`examples/` pasa a la raíz del repositorio**, así que los prototipos de línea de comandos, la plantilla Jinja2 y las plantillas ESPHome dejan de distribuirse por HACS. El componente solo contiene ya lo que carga Home Assistant. Actualizadas ~24 referencias de la documentación y las reglas por ruta de `pyproject.toml`.
+- **Tres de los cuatro ejemplos estaban rotos y vuelven a funcionar**: `simple_example.py` y `complete_example.py` heredaban de `AlTransport`, que ya no existe, y `MessageDecoder.py` construía el protocolo fuera de una corrutina.
+
+### Corregido
+- **Los cinco argumentos por defecto mutables que quedaban** (`B006`/`B008`): `sendCommand(partitions)`, `requestPanelCommand(partitions)` (abstracta e implementación), `sendPanelUpdate(d)` y `chunky(data)`. En todos los casos el cuerpo ya trataba `None` como «todas las particiones» o «sin datos».
+- **Una expresión de `sendCommand` que llamaba dos veces a `list(partitions)`** y no era segura frente a `None`.
+
+### Notas
+- **`serialx` se queda sin fijar a propósito:** Home Assistant instala los requisitos de integraciones personalizadas con su `package_constraints.txt`, que fija `serialx` por versión, así que un pin exacto fuera de ese rango haría fallar la instalación del requisito.
+- Mejoran los suelos de calidad: Ruff 263 → 257, mypy 367 → 366. Problemas conocidos: 6 → 3, todos de temporización o rendimiento.
+- Prueba nueva: `tests/ha/test_no_registry_cleanup.py` (2 pruebas), que impide que vuelva un borrado incondicional del registro.
+
 ## `1.1.6` — 2026-11-28
 
 Release: [`v1.1.6`](https://github.com/ShaneGooseman/visonic/releases/tag/v1.1.6)

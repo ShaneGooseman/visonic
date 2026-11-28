@@ -196,7 +196,7 @@ The golden harness covers the protocol layer, and `tests/ha` covers the Home Ass
 
 **Never clean the registries by name pattern, and never before the panel data exists.** The removed `cleanup_stale_entities` deleted every entity matching a regex at the start of the set-up, with no comparison against what the integration provides; widening the pattern would have wiped every zone entity on each start-up and the registry customisations with it. The only supported clean-up is `core.registry.rationalise_panel_devices`, which runs on `STARTUP_SUCCESS` against the live sensor and switch lists. `tests/ha/test_no_registry_cleanup.py` guards it.
 
-## Known issues (not fixed as of `1.1.6`)
+## Known issues (not fixed as of `1.1.7`)
 
 **Dependency policy (`serialx`):** it is deliberately **not** pinned. Home Assistant installs custom integration requirements with its own `package_constraints.txt` applied, and it pins `serialx` per release (HA 2026.5.1 ships `1.7.1`; newer builds ship newer versions). An exact pin in `manifest.json` outside that range makes the requirement install fail - it breaks the integration instead of protecting it. The protocol layer does not use it; it is only needed by the serial transport, and the import smoke test runs against both `2026.5.1` and `2026.11.3`.
 

@@ -7,6 +7,29 @@ This fork is versioned independently from the upstream project. The version that
 - Canonical change history: [`CHANGELOG.md`](https://github.com/ShaneGooseman/visonic/blob/master/CHANGELOG.md)
 - All releases: [Releases](https://github.com/ShaneGooseman/visonic/releases)
 
+## `1.1.7` — 2026-11-29
+
+Release: [`v1.1.7`](https://github.com/ShaneGooseman/visonic/releases/tag/v1.1.7)
+
+Debt clean-up: dead code removed, mutable defaults eliminated and the prototypes moved out of the integration
+directory. **Behaviour is unchanged**: the protocol and sequencer golden snapshots are identical before and after.
+
+### Removed
+- **`cleanup_stale_entities`**: it deleted every entity whose `entity_id` matched `visonic_[zsx]\d\d`, with no comparison against what the integration provides, and at the start of the set-up. The pattern matches nothing the current code generates, so it was inert, but widening it would have wiped every zone entity on each start-up. The safe clean-up (`core.registry.rationalise_panel_devices`, on `STARTUP_SUCCESS` with the live lists) is untouched.
+
+### Changed
+- **`examples/` moved to the root of the repository**, so the command line prototypes, the Jinja2 template and the ESPHome templates are no longer shipped through HACS. The component now only contains what Home Assistant loads. ~24 documentation references and the `pyproject.toml` per-path rules updated.
+- **Three of the four examples had been broken and work again**: `simple_example.py` and `complete_example.py` inherited from `AlTransport`, which no longer exists, and `MessageDecoder.py` built the protocol outside a coroutine.
+
+### Fixed
+- **All five remaining mutable default arguments** (`B006`/`B008`): `sendCommand(partitions)`, `requestPanelCommand(partitions)` (abstract and implementation), `sendPanelUpdate(d)` and `chunky(data)`. In every case the body already treated `None` as "all partitions" or "no data".
+- **A `sendCommand` expression that called `list(partitions)` twice** and was not `None` safe.
+
+### Notes
+- **`serialx` stays unpinned on purpose:** Home Assistant installs custom integration requirements with its `package_constraints.txt` applied, which pins `serialx` per release, so an exact pin outside that range would make the requirement install fail.
+- Quality floors improved: Ruff 263 → 257, mypy 367 → 366. Known issues: 6 → 3, all timing or performance related.
+- New test: `tests/ha/test_no_registry_cleanup.py` (2 tests) keeps an unconditional registry clean-up from coming back.
+
 ## `1.1.6` — 2026-11-28
 
 Release: [`v1.1.6`](https://github.com/ShaneGooseman/visonic/releases/tag/v1.1.6)
