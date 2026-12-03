@@ -87,6 +87,10 @@ async def test_on_new_sensor_suggested_area_behavior(monkeypatch: pytest.MonkeyP
     client.sensor_list = []
     client._created_sensor_ids = set()
     client._setupVisonicEntity = MagicMock(side_effect=lambda *_args, **_kwargs: asyncio.sleep(0))
+    client.create_zone_measurement_entities = MagicMock(
+        side_effect=lambda *_args, **_kwargs: asyncio.sleep(0)
+    )
+    client.DisableAllCommands = True
     client.ForceStandardMode = True
     client.config = {}
     client.toBool = lambda val: bool(val)
