@@ -14,7 +14,7 @@
 <a name="english"></a>
 # Visonic Alarm Panel for Home Assistant
 
-This is a *custom integration* for [Home Assistant](https://www.home-assistant.io/), forked from [davesmeghead/visonic](https://github.com/davesmeghead/visonic) and modernized for Home Assistant Marketplace/HACS compliance, layered architecture (`core/` and `protocol/`), native diagnostic/measurement zone entities, hardened security, and improved `visonic_proxy` (PowerLink 3.1) interoperability.
+This is a *custom integration* for [Home Assistant](https://www.home-assistant.io/), forked from [davesmeghead/visonic](https://github.com/davesmeghead/visonic) and modernized for Home Assistant Marketplace (formerly HACS) compliance, layered architecture (`core/` and `protocol/`), native diagnostic/measurement zone entities, hardened security, and improved `visonic_proxy` (PowerLink 3.1) interoperability.
 
 ## Introduction
 This custom integration allows local control and monitoring of a Visonic alarm system over Ethernet (TCP / ESPHome / `visonic_proxy`) or USB/RS-232.
@@ -49,7 +49,7 @@ How to verify a change (regression harness, benchmarks, quality gates and the li
 
 ## Configuration
 Set up this integration from the **Settings → Devices & Services** page within Home Assistant (manual Ethernet/USB setup, Zeroconf auto-discovery for compatible proxies, and in-place reconfiguration are supported).
-To install via HACS, add `https://github.com/ShaneGooseman/visonic` as a custom repository (category: *Integration*) in HACS, install it, and restart Home Assistant.
+To install via Marketplace (formerly HACS), add `https://github.com/ShaneGooseman/visonic` as a custom repository (category: *Integration*) in Marketplace, install it, and restart Home Assistant.
 
 [![Open your Home Assistant instance and start setting up a new integration.](https://my.home-assistant.io/badges/config_flow_start.svg)](https://my.home-assistant.io/redirect/config_flow_start/?domain=visonic)
 
@@ -58,7 +58,7 @@ To install via HACS, add `https://github.com/ShaneGooseman/visonic` as a custom 
 <a name="español"></a>
 # Panel de Alarma Visonic para Home Assistant
 
-Esta es una *integración personalizada* para [Home Assistant](https://www.home-assistant.io/), bifurcada de [davesmeghead/visonic](https://github.com/davesmeghead/visonic) y modernizada con arquitectura por capas (`core/` y `protocol/`), compatibilidad con Home Assistant Marketplace/HACS, entidades nativas de diagnóstico y medición por zona, endurecimiento de seguridad e interoperabilidad mejorada con `visonic_proxy` (PowerLink 3.1).
+Esta es una *integración personalizada* para [Home Assistant](https://www.home-assistant.io/), bifurcada de [davesmeghead/visonic](https://github.com/davesmeghead/visonic) y modernizada con arquitectura por capas (`core/` y `protocol/`), compatibilidad con Home Assistant Marketplace (antes HACS), entidades nativas de diagnóstico y medición por zona, endurecimiento de seguridad e interoperabilidad mejorada con `visonic_proxy` (PowerLink 3.1).
 
 ## Introducción
 Esta integración permite controlar y monitorizar de forma local un sistema de alarma Visonic mediante Ethernet (TCP / ESPHome / `visonic_proxy`) o USB/RS-232.
@@ -93,6 +93,6 @@ Cómo verificar un cambio (arnés de regresión, benchmarks, verjas de calidad y
 
 ## Configuración
 Configura esta integración desde **Ajustes → Dispositivos y servicios** en Home Assistant (compatible con configuración manual Ethernet/USB, autodescubrimiento Zeroconf para proxies compatibles y reconfiguración sin borrar la integración).
-Para instalarla con HACS, añade `https://github.com/ShaneGooseman/visonic` como repositorio personalizado (categoría *Integración*), instálala y reinicia Home Assistant.
+Para instalarla con Marketplace (antes HACS), añade `https://github.com/ShaneGooseman/visonic` como repositorio personalizado (categoría *Integración*) en Marketplace, instálala y reinicia Home Assistant.
 
 [![Abre tu instancia de Home Assistant y comienza a configurar una nueva integración.](https://my.home-assistant.io/badges/config_flow_start.svg)](https://my.home-assistant.io/redirect/config_flow_start/?domain=visonic)
