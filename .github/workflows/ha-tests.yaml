@@ -6,55 +6,13 @@ on:
   workflow_dispatch:
 
 jobs:
-  ha-tests:
+  ha-2026-12-compat:
     runs-on: ubuntu-latest
-    # Two ends of the supported range. ``homeassistant`` in hacs.json is the floor
-    # inherited from the fork, so it is tested explicitly; the second entry is the
-    # newest Home Assistant that pytest-homeassistant-custom-component can pin
-    # (the harness lags Home Assistant releases). Mention of the version actually
-    # run by the maintainer, and why it is not in the matrix, is in the wiki.
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - harness: "0.13.330"
-            ha: "2026.5.1"
-          - harness: "0.13.375"
-            ha: "2026.10.4"
-    name: HA ${{ matrix.ha }}
-    steps:
-      - name: Check out the repository
-        uses: actions/checkout@v7
-      - name: Set up Python
-        # Every harness build that pins a recent Home Assistant requires Python 3.14.
-        uses: actions/setup-python@v7
-        with:
-          python-version: "3.14"
-      - name: Install the test harness (pins homeassistant==${{ matrix.ha }})
-        run: |
-          python -m pip install --upgrade pip
-          python -m pip install pytest-homeassistant-custom-component==${{ matrix.harness }}
-      - name: Install the integration requirement, respecting Home Assistant constraints
-        # aioesphomeapi is deliberately not installed: the transport imports it
-        # defensively (it is only needed for ESPHome serial proxies) and its current
-        # release requires a newer cryptography than the one Home Assistant pins.
-        run: |
-          CONSTRAINTS="$(python -c 'import pathlib, homeassistant; print(pathlib.Path(homeassistant.__file__).parent / "package_constraints.txt")')"
-          python -m pip install -c "$CONSTRAINTS" serialx
-      - name: Confirm the Home Assistant version under test
-        run: |
-          python -c "from homeassistant.const import __version__; print('homeassistant', __version__); assert __version__ == '${{ matrix.ha }}', 'unexpected Home Assistant version'"
-      - name: Run the Home Assistant level tests
-        run: python -m pytest tests/ha -q
-
-  import-smoke:
-    runs-on: ubuntu-latest
-    # pytest-homeassistant-custom-component is published shortly after each Home
-    # Assistant release, so the newest Home Assistant cannot be tested with the full
-    # harness yet. Importing the integration against it still catches the most likely
-    # breakage: an API that was moved or removed (that is how `SerialPortSelector`
-    # was found). 2026.12.0 is the minimum supported version declared in hacs.json.
-    name: Import on HA ${{ matrix.ha }}
+    # Starting from 1.2.0, this integration only supports Home Assistant 2026.12.0+
+    # (Python 3.14+). This job installs Home Assistant directly and runs the
+    # 2026.12+ import, metadata, and API contract test suite without waiting on
+    # pytest-homeassistant-custom-component to catch up with new HA releases.
+    name: HA ${{ matrix.ha }} (2026.12+ suite)
     strategy:
       fail-fast: false
       matrix:
@@ -66,38 +24,14 @@ jobs:
         uses: actions/setup-python@v7
         with:
           python-version: "3.14"
-      - name: Install Home Assistant and the integration requirement
+      - name: Install Home Assistant, pytest, and integration requirements
         run: |
           python -m pip install --upgrade pip
-          python -m pip install "homeassistant==${{ matrix.ha }}" serialx
-      - name: Confirm the installed version
-        run: python -c "from homeassistant.const import __version__; print(__version__); assert __version__ == '${{ matrix.ha }}'"
-      - name: Import the integration and every platform module
-        # Importing the platforms is what exercises the selectors, the entity
-        # descriptions and the rest of the Home Assistant API surface the integration
-        # depends on at import time.
+          python -m pip install "homeassistant==${{ matrix.ha }}" pytest pytest-asyncio
+          CONSTRAINTS="$(python -c 'import pathlib, homeassistant; print(pathlib.Path(homeassistant.__file__).parent / "package_constraints.txt")')"
+          python -m pip install -c "$CONSTRAINTS" serialx
+      - name: Confirm the Home Assistant version under test
         run: |
-          python - <<'PY'
-          import importlib
-          import sys
-
-          from homeassistant.const import __version__
-
-          modules = [
-              "custom_components.visonic",
-              "custom_components.visonic.config_flow",
-              "custom_components.visonic.core.client",
-              "custom_components.visonic.alarm_control_panel",
-              "custom_components.visonic.binary_sensor",
-              "custom_components.visonic.sensor",
-              "custom_components.visonic.select",
-              "custom_components.visonic.siren",
-              "custom_components.visonic.switch",
-              "custom_components.visonic.image",
-              "custom_components.visonic.diagnostics",
-          ]
-          for name in modules:
-              importlib.import_module(name)
-              print(f"  ok  {name}")
-          print(f"homeassistant {__version__}: all modules import")
-          PY
+          python -c "from homeassistant.const import __version__; print('homeassistant', __version__); assert __version__ == '${{ matrix.ha }}', 'unexpected Home Assistant version'"
+      - name: Run the HA 2026.12+ compatibility test suite
+        run: python -m pytest tests/ha_2026_12 -v
