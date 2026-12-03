@@ -38,9 +38,9 @@ This Home Assistant Integration allows you to:
 - Use Home Assistant UI in English, **Spanish**, French, Italian, and Dutch
 
 ## Documentation (Wiki)
-Full documentation is maintained in this repository's Wiki (and mirrored under [`docs/wiki/`](docs/wiki/)):
-- **English:** [Wiki Home](https://github.com/ShaneGooseman/visonic/wiki) (local copy: [`docs/wiki/Home.md`](docs/wiki/Home.md))
-- **Español:** [Inicio de la Wiki (ES)](https://github.com/ShaneGooseman/visonic/wiki/Home-ES) (copia local: [`docs/wiki/Home-ES.md`](docs/wiki/Home-ES.md))
+Full documentation is maintained in this repository's Wiki:
+- **English:** [Wiki Home](https://github.com/ShaneGooseman/visonic/wiki)
+- **Español:** [Inicio de la Wiki (ES)](https://github.com/ShaneGooseman/visonic/wiki/Home-ES)
 
 Release history is tracked in [`CHANGELOG.md`](CHANGELOG.md).
 
@@ -82,9 +82,9 @@ Con esta integración de Home Assistant puedes:
 - Utilizar la interfaz en **español**, inglés, francés, italiano y neerlandés
 
 ## Documentación (Wiki)
-Toda la documentación actualizada está disponible en la Wiki de este repositorio (y reflejada en [`docs/wiki/`](docs/wiki/)):
-- **Español:** [Inicio de la Wiki (ES)](https://github.com/ShaneGooseman/visonic/wiki/Home-ES) (copia local: [`docs/wiki/Home-ES.md`](docs/wiki/Home-ES.md))
-- **English:** [Wiki Home](https://github.com/ShaneGooseman/visonic/wiki) (local copy: [`docs/wiki/Home.md`](docs/wiki/Home.md))
+Toda la documentación actualizada está disponible en la Wiki de este repositorio:
+- **Español:** [Inicio de la Wiki (ES)](https://github.com/ShaneGooseman/visonic/wiki/Home-ES)
+- **English:** [Wiki Home](https://github.com/ShaneGooseman/visonic/wiki)
 
 El historial de versiones se mantiene en [`CHANGELOG.md`](CHANGELOG.md).
 
