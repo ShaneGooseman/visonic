@@ -2,7 +2,7 @@
 
 # Panel de Alarma Visonic para Home Assistant
 
-**Versión actual:** [`1.1.7`](https://github.com/ShaneGooseman/visonic/releases/tag/v1.1.7) — [notas de la release](https://github.com/ShaneGooseman/visonic/wiki/Version-History-ES) · [Historial de cambios](https://github.com/ShaneGooseman/visonic/blob/master/CHANGELOG.md)
+**Versión actual:** [`1.2.0`](https://github.com/ShaneGooseman/visonic/releases/tag/v1.2.0) — [notas de la release](https://github.com/ShaneGooseman/visonic/wiki/Version-History-ES) · [Historial de cambios](https://github.com/ShaneGooseman/visonic/blob/master/CHANGELOG.md)
 
 **Integración personalizada local** para Home Assistant (bifurcada de [davesmeghead/visonic](https://github.com/davesmeghead/visonic) y mantenida en [ShaneGooseman/visonic](https://github.com/ShaneGooseman/visonic)).
 
@@ -37,6 +37,7 @@ Este fork se versiona de forma independiente del proyecto original. La versión 
 
 | Versión | Fecha | Novedades |
 |---|---|---|
+| [`1.2.0`](https://github.com/ShaneGooseman/visonic/releases/tag/v1.2.0) | 2026-12-03 | **Compatibilidad con Home Assistant `2026.12.0+`** (deja de soportar versiones anteriores): elimina el import de `UNDEFINED`/`UndefinedType` de `homeassistant.helpers.entity`, migra `device_info` de `VisonicAlarm` a `DeviceInfo(...)`, fija el mínimo de `hacs.json` en `2026.12.0` y actualiza `import-smoke` en CI a `2026.12.0`. |
 | [`1.1.7`](https://github.com/ShaneGooseman/visonic/releases/tag/v1.1.7) | 2026-11-29 | Limpieza de deuda sin cambio de comportamiento: se retira el código muerto `cleanup_stale_entities`, desaparecen los cinco argumentos mutables y `examples/` sale del directorio de la integración (con los prototipos arreglados). |
 | [`1.1.6`](https://github.com/ShaneGooseman/visonic/releases/tag/v1.1.6) | 2026-11-28 | Soporte de particiones rehecho sobre el código que funciona, con la prueba de regresión que faltaba (`update_before_add` y el orden de creación quedan fijados). Comportamiento idéntico a 1.1.5 para un panel sin particiones. |
 | [`1.1.5`](https://github.com/ShaneGooseman/visonic/releases/tag/v1.1.5) | 2026-11-28 | **Retira la 1.1.4.** Restaura el código de creación de entidades de 1.1.3 y conserva solo la corrección de la cola de envío (un sondeo del puente que se perdía y `setPanelBaud` informando de éxito antes de tiempo). |

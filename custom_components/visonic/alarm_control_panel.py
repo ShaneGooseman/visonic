@@ -10,7 +10,7 @@ from homeassistant.util import slugify
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
-from homeassistant.helpers.entity import Entity
+from homeassistant.helpers.entity import DeviceInfo, Entity
 from homeassistant.components.alarm_control_panel import DOMAIN as ALARM_PANEL_DOMAIN
 from homeassistant.components.alarm_control_panel import AlarmControlPanelEntity, AlarmControlPanelState
 from homeassistant.helpers.dispatcher import async_dispatcher_connect
@@ -177,12 +177,8 @@ class VisonicAlarm(AlarmControlPanelEntity):
         car = False
         cf = None
         sf = AlarmControlPanelEntityFeature(0)
-        di = {
-            "identifiers": {(DOMAIN, self._client.getAlarmPanelUniqueIdent())},
-            "manufacturer": MANUFACTURER,
-        }
-        if self._partition is None or self._partition == 0:
-            di["name"] = f"{self._myname}"
+        panel_name = f"{self._myname}" if self._partition is None or self._partition == 0 else None
+        panel_model: str | None = None
         
         if self._client is not None and self.isPanelConnected():
             isa, dev = self._client.isSirenActive(self._partition)
@@ -220,7 +216,7 @@ class VisonicAlarm(AlarmControlPanelEntity):
             pm = self._client.getPanelModel()
             if pm is not None:
                 if pm.lower() != "unknown":
-                    di["model"] = pm  # Add the model
+                    panel_model = pm  # Add the model
 
             car = False
             cf = None
@@ -257,6 +253,13 @@ class VisonicAlarm(AlarmControlPanelEntity):
             _LOGGER.debug(f"[update] changing supported features to {sf}")
             self._attr_supported_features = sf
         
+        di = DeviceInfo(
+            identifiers={(DOMAIN, self._client.getAlarmPanelUniqueIdent())},
+            manufacturer=MANUFACTURER,
+            **({"name": panel_name} if panel_name is not None else {}),
+            **({"model": panel_model} if panel_model is not None else {}),
+        )
+
         if self._attr_device_info != di:
             _LOGGER.debug(f"[update] changing device info to {di}")
             self._attr_device_info = di                     # writing to this calls the "setter" to refresh the cached property

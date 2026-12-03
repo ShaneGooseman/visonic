@@ -7,6 +7,17 @@ This fork is versioned independently from the upstream project. The version that
 - Canonical change history: [`CHANGELOG.md`](https://github.com/ShaneGooseman/visonic/blob/master/CHANGELOG.md)
 - All releases: [Releases](https://github.com/ShaneGooseman/visonic/releases)
 
+## `1.2.0` — 2026-12-03
+
+Release: [`v1.2.0`](https://github.com/ShaneGooseman/visonic/releases/tag/v1.2.0)
+
+**Minimum Home Assistant version bumped to `2026.12.0`.** From this release onward, the integration only supports Home Assistant `2026.12.0` and newer (Python 3.14+).
+
+### Changed / Compatibility
+- **`core/client.py`:** Removed the `UNDEFINED` and `UndefinedType` import from `homeassistant.helpers.entity` (removed in HA 2026.12.0); `suggested_area` is now passed to `device_registry.async_get_or_create` only when set.
+- **`alarm_control_panel.py`:** `self._attr_device_info` now uses `DeviceInfo(...)` instead of a plain `dict`, matching the `DeviceInfo` dataclass model in HA 2026.11/2026.12.
+- **`hacs.json` & CI:** Minimum HA version set to `2026.12.0` and `.github/workflows/ha-tests.yaml` (`import-smoke`) updated to `2026.12.0`.
+
 ## `1.1.7` — 2026-11-29
 
 Release: [`v1.1.7`](https://github.com/ShaneGooseman/visonic/releases/tag/v1.1.7)

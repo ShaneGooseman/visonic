@@ -45,7 +45,6 @@ from homeassistant.helpers import (
     entity_registry as er,
 )
 from homeassistant.helpers.dispatcher import async_dispatcher_send
-from homeassistant.helpers.entity import UNDEFINED, UndefinedType
 from homeassistant.util import slugify
 
 from ..const import (
@@ -134,7 +133,7 @@ from ..protocol.const import (
 )
 from ..protocol.visonic import VisonicProtocol
 
-CLIENT_VERSION = "1.1.7"
+CLIENT_VERSION = "1.2.0"
 
 MAX_CLIENT_LOG_ENTRIES = 1000
 
@@ -831,7 +830,7 @@ class VisonicClient:
                     area.id: area.name
                     for area in area_reg.async_list_areas()
                 }
-                suggested_area: str | None | UndefinedType = UNDEFINED
+                suggested_area: str | None = None
                 loc : tuple[str,str] = sensor.getZoneLocation()
                 for areavalue in area_map.values():
                     if loc[0].casefold() == areavalue.casefold() or loc[1].casefold() == areavalue.casefold():
@@ -860,7 +859,7 @@ class VisonicClient:
                         name=n,
                         manufacturer=MANUFACTURER,
                         model=s.replace("_", " "),
-                        suggested_area=suggested_area,
+                        **({"suggested_area": suggested_area} if suggested_area is not None else {}),
                         #model_id=model,
                         #via_device=(DOMAIN, name),
                     )

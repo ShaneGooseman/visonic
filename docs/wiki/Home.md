@@ -2,7 +2,7 @@
 
 # Visonic Alarm Panel for Home Assistant
 
-**Current version:** [`1.1.7`](https://github.com/ShaneGooseman/visonic/releases/tag/v1.1.7) — [release notes](https://github.com/ShaneGooseman/visonic/wiki/Version-History) · [Changelog](https://github.com/ShaneGooseman/visonic/blob/master/CHANGELOG.md)
+**Current version:** [`1.2.0`](https://github.com/ShaneGooseman/visonic/releases/tag/v1.2.0) — [release notes](https://github.com/ShaneGooseman/visonic/wiki/Version-History) · [Changelog](https://github.com/ShaneGooseman/visonic/blob/master/CHANGELOG.md)
 
 A local **Custom Integration** for Home Assistant (forked from [davesmeghead/visonic](https://github.com/davesmeghead/visonic) and maintained at [ShaneGooseman/visonic](https://github.com/ShaneGooseman/visonic)).
 
@@ -37,6 +37,7 @@ This fork is versioned independently from the upstream project. The version disp
 
 | Version | Date | Highlights |
 |---|---|---|
+| [`1.2.0`](https://github.com/ShaneGooseman/visonic/releases/tag/v1.2.0) | 2026-12-03 | **Home Assistant `2026.12.0+` compatibility** (drops support for older HA versions): removes `UNDEFINED`/`UndefinedType` import from `homeassistant.helpers.entity`, migrates `VisonicAlarm` `device_info` to `DeviceInfo(...)`, bumps `hacs.json` minimum to `2026.12.0`, and updates CI `import-smoke` to `2026.12.0`. |
 | [`1.1.7`](https://github.com/ShaneGooseman/visonic/releases/tag/v1.1.7) | 2026-11-29 | Debt clean-up with no behaviour change: the dead `cleanup_stale_entities` is removed, all five mutable default arguments are gone, and `examples/` moves out of the integration directory (the prototypes are fixed too). |
 | [`1.1.6`](https://github.com/ShaneGooseman/visonic/releases/tag/v1.1.6) | 2026-11-28 | Per-partition support redone on top of the code that works, with the regression test that was missing (`update_before_add` and the creation order are pinned). Identical behaviour to 1.1.5 for a panel without partitions. |
 | [`1.1.5`](https://github.com/ShaneGooseman/visonic/releases/tag/v1.1.5) | 2026-11-28 | **Withdraws 1.1.4.** Restores the 1.1.3 entity creation code and keeps only the send queue fix (a lost bridge probe, `setPanelBaud` reporting success early). |

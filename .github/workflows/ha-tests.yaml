@@ -53,12 +53,12 @@ jobs:
     # Assistant release, so the newest Home Assistant cannot be tested with the full
     # harness yet. Importing the integration against it still catches the most likely
     # breakage: an API that was moved or removed (that is how `SerialPortSelector`
-    # was found). 2026.11.3 is the version the maintainer runs.
+    # was found). 2026.12.0 is the minimum supported version declared in hacs.json.
     name: Import on HA ${{ matrix.ha }}
     strategy:
       fail-fast: false
       matrix:
-        ha: ["2026.11.3"]
+        ha: ["2026.12.0"]
     steps:
       - name: Check out the repository
         uses: actions/checkout@v7

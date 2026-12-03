@@ -115,7 +115,12 @@ async def test_async_update_provides_the_device_and_the_state(hass):
     await entity.async_update()
 
     assert entity.device_info is not None
-    assert entity.device_info["identifiers"]
+    identifiers = (
+        entity.device_info.identifiers
+        if hasattr(entity.device_info, "identifiers")
+        else entity.device_info["identifiers"]
+    )
+    assert identifiers
     assert entity.alarm_state is AlarmControlPanelState.DISARMED
 
 

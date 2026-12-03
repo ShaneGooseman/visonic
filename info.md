@@ -10,6 +10,8 @@
 ## English
 Local Home Assistant custom integration for Visonic PowerMax and PowerMaster alarm panels over Ethernet (TCP / ESPHome / `visonic_proxy`) or USB/RS-232.
 
+> **Minimum Home Assistant version:** Only compatible with **Home Assistant `2026.12.0` and newer**.
+
 - Arm/disarm the alarm panel and bypass/arm individual sensors
 - Native zone devices and entities, including diagnostic (`Tamper`, `Battery`) and measurement (`Temperature`, `Illuminance`) sensors
 - X10/PGM switches and PowerMaster Siren/Panic/Fire/Emergency triggers and Camera PIR images
@@ -19,6 +21,8 @@ Local Home Assistant custom integration for Visonic PowerMax and PowerMaster ala
 
 ## Español
 Integración personalizada local de Home Assistant para paneles de alarma Visonic PowerMax y PowerMaster por Ethernet (TCP / ESPHome / `visonic_proxy`) o USB/RS-232.
+
+> **Versión mínima de Home Assistant:** Solo compatible con **Home Assistant `2026.12.0` o superior**.
 
 - Arma/desarma el panel y anula (*bypass*) o reactiva sensores individuales
 - Dispositivos y entidades nativas por zona, incluyendo diagnóstico (`Tamper`, `Batería`) y medición (`Temperatura`, `Iluminancia`)

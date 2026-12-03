@@ -17,7 +17,11 @@
 This is a *custom integration* for [Home Assistant](https://www.home-assistant.io/), forked from [davesmeghead/visonic](https://github.com/davesmeghead/visonic) and modernized for Home Assistant Marketplace/HACS compliance, layered architecture (`core/` and `protocol/`), native diagnostic/measurement zone entities, hardened security, and improved `visonic_proxy` (PowerLink 3.1) interoperability.
 
 ## Introduction
-This custom integration allows local control and monitoring of a Visonic alarm system over Ethernet (TCP / ESPHome / `visonic_proxy`) or USB/RS-232. Compatible models:
+This custom integration allows local control and monitoring of a Visonic alarm system over Ethernet (TCP / ESPHome / `visonic_proxy`) or USB/RS-232.
+
+> **Minimum Home Assistant version:** Starting from version `1.2.0`, this integration **only supports Home Assistant `2026.12.0` and newer** (Python 3.14+). Older Home Assistant versions are no longer supported.
+
+Compatible models:
 
 > **Note on `visonic_proxy`:** This integration is specifically designed to work with [`ShaneGooseman/visonic_proxy`](https://github.com/ShaneGooseman/visonic_proxy) (socket mode on port `5002` or WebSocket mode on port `8082`), although it also works with the original [`msp1974/visonic_proxy`](https://github.com/msp1974/visonic_proxy) from which it is forked.
 - PowerMax+ (plus), PowerMax Express, PowerMax Pro, PowerMax Pro Plus, PowerMax Complete and PowerMax Complete Plus
@@ -57,7 +61,11 @@ To install via HACS, add `https://github.com/ShaneGooseman/visonic` as a custom 
 Esta es una *integración personalizada* para [Home Assistant](https://www.home-assistant.io/), bifurcada de [davesmeghead/visonic](https://github.com/davesmeghead/visonic) y modernizada con arquitectura por capas (`core/` y `protocol/`), compatibilidad con Home Assistant Marketplace/HACS, entidades nativas de diagnóstico y medición por zona, endurecimiento de seguridad e interoperabilidad mejorada con `visonic_proxy` (PowerLink 3.1).
 
 ## Introducción
-Esta integración permite controlar y monitorizar de forma local un sistema de alarma Visonic mediante Ethernet (TCP / ESPHome / `visonic_proxy`) o USB/RS-232. Modelos compatibles:
+Esta integración permite controlar y monitorizar de forma local un sistema de alarma Visonic mediante Ethernet (TCP / ESPHome / `visonic_proxy`) o USB/RS-232.
+
+> **Versión mínima de Home Assistant:** A partir de la versión `1.2.0`, esta integración **solo es compatible con Home Assistant `2026.12.0` o superior** (Python 3.14+). Las versiones anteriores de Home Assistant dejan de estar soportadas.
+
+Modelos compatibles:
 
 > **Nota sobre `visonic_proxy`:** Esta integración está específicamente diseñada para trabajar con [`ShaneGooseman/visonic_proxy`](https://github.com/ShaneGooseman/visonic_proxy) (en modo socket `5002` o WebSocket `8082`), aunque también funciona con el [`msp1974/visonic_proxy`](https://github.com/msp1974/visonic_proxy) original del que es fork.
 - PowerMax+ (plus), PowerMax Express, PowerMax Pro, PowerMax Pro Plus, PowerMax Complete y PowerMax Complete Plus
